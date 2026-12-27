@@ -8,6 +8,7 @@ O SDK só fala com a API do Gonexar (`https://api.gonexar.com/v1/`) e nunca deci
 
 | Guia | O que cobre |
 |---|---|
+| [Integração](docs/integracao.md) | Incorporar o SDK na sua aplicação, da instalação à produção |
 | [Configuração](docs/configuracao.md) | `GonexarConfig`, a API key, o tempo das chamadas e os logs |
 | [Análises](docs/analises.md) | Montar uma requisição, chamar `analyze` e ler o resultado |
 | [Erros](docs/erros.md) | Cada `GonexarError` e como tratar |

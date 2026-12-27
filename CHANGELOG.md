@@ -12,4 +12,5 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Análise `CAR_REGULATORY_ASSESSMENT`: `Operations.car_regulatory_assessment(geometry)`, com `Polygon` e `MultiPolygon`, e `Interpreters.CAR_REGULATORY_ASSESSMENT`. Cada match traz `relation`, `area_ha`, `percent` e um `Resource` com as visões `as_conservation_unit()`, `as_embargo()` e `as_indigenous_land()`.
 - Request declarativo (`AnalysisRequest`, `Operation`) e resultado bruto (`AnalysisResult`, `OperationResult`), com `Interpreter` para leitura tipada.
 - Hierarquia `GonexarError`, com `error_code` e `http_status` da API.
+- Guia de integração para quem incorpora o SDK em uma aplicação (`docs/integracao.md`).
 - CI de testes e workflows de release e publicação.
