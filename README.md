@@ -2,7 +2,9 @@
 
 O SDK leva a análise geoespacial do Gonexar para aplicações Python. Nesta versão **beta**, ele traz uma análise: a `CAR_REGULATORY_ASSESSMENT`, que cruza o polígono de um imóvel rural com unidades de conservação, embargos do ICMBio e terras indígenas e devolve cada registro encontrado, com a área sobreposta em hectares e o percentual do imóvel.
 
-O SDK só fala com a API do Gonexar (`https://api.gonexar.com/v1/`) e nunca decide o que perguntar. A sua aplicação monta cada requisição e decide o que fazer com cada resultado.
+O SDK só fala com a API do Gonexar (`https://api.gonexar.com/v1/`) e nunca decide o que perguntar. A sua aplicação monta cada requisição e recebe cada resultado.
+
+As análises são um **apoio à decisão**: mostram o que foi encontrado e não aprovam nem reprovam nada. A decisão é sempre do cliente.
 
 ## Conteúdo
 
@@ -76,7 +78,6 @@ São os mesmos do SDK Android:
 
 - **Declarativo.** Você descreve a requisição. O SDK executa e devolve o resultado bruto, que você lê com um `Interpreter`.
 - **Os nomes são os da API.** Operações e recursos são strings, com constantes de conveniência (`OperationNames`, `ResourceTypes`). Um valor novo do catálogo pode ser usado antes de o SDK listá-lo.
-- **Apoio à decisão.** As análises mostram o que foi encontrado e não aprovam nem reprovam nada. A decisão é sempre do cliente.
 - **Nada é decidido por você.** O SDK não repete chamadas nem guarda resultados.
 
 ## Desenvolvimento
