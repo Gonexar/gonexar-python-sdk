@@ -2,6 +2,8 @@
 
 Com o SDK, a sua aplicação Python envia o polígono de um imóvel rural ao Gonexar e recebe cada unidade de conservação, embargo do ICMBio e terra indígena que ele toca, com a área sobreposta em hectares e o percentual do imóvel.
 
+**A análise é um apoio à decisão.** Ela mostra os registros encontrados, mas não aprova nem reprova um imóvel. A decisão, e a responsabilidade por ela, é sempre do cliente.
+
 Este guia vale para a versão 0.1.0, que é beta: uma versão `0.x` nova pode mudar a API pública. Ela traz uma análise, a `CAR_REGULATORY_ASSESSMENT`.
 
 ## Antes de começar
@@ -18,7 +20,7 @@ Use o SDK no servidor, nunca em um programa entregue ao usuário final, porque q
 | O SDK faz | A sua aplicação faz |
 | --- | --- |
 | Monta e envia a requisição | Decide quando consultar e qual imóvel |
-| Transforma a resposta em objetos tipados | Grava o resultado e aplica as suas regras |
+| Transforma a resposta em objetos tipados | Grava o resultado e o apresenta a quem decide |
 | Transforma cada falha em uma exceção própria | Decide se tenta de novo e o que mostrar |
 
 O SDK não repete chamadas nem guarda resultados. A referência completa está em [Configuração](configuracao.md), [Análises](analises.md) e [Erros](erros.md).
@@ -304,7 +306,7 @@ Qualquer campo das visões pode vir `None`. As datas são textos, como a API as 
 
 - **Não some os percentuais.** Registros diferentes podem cobrir a mesma área do imóvel.
 - **Lista vazia quer dizer que nenhuma das três bases foi tocada.** Outras restrições, como embargos do IBAMA, não são consultadas.
-- **Um registro não é uma reprovação.** A regra de decisão é da sua aplicação, por exemplo encaminhar para análise manual quando houver embargo.
+- **Um registro não é uma reprovação.** Apresente as incidências a uma pessoa responsável, que decide com base nelas e em outras informações. Não use o resultado para aprovar ou recusar automaticamente.
 - **Aceite um `resource.type` desconhecido.** A API pode passar a consultar outra base; o `regulatorio.py` já o mantém na lista.
 
 ### O que gravar
@@ -313,7 +315,7 @@ Grave junto à proposta ou ao imóvel:
 
 - a data da consulta e a geometria enviada;
 - o `request_id`, que o suporte do Gonexar usa para achar a chamada;
-- as incidências, para a sua regra;
+- as incidências, para quem vai decidir;
 - a `resposta` completa, para auditoria.
 
 Reaproveite esse resultado enquanto a geometria não mudar e a sua política de validade permitir. Assim você evita pagar duas vezes pela mesma análise.
@@ -478,7 +480,7 @@ Ao falar com o suporte do Gonexar, informe o `request_id`. Se a chamada falhou, 
 - [ ] As novas tentativas cobrem só `NetworkError`, `RateLimitedError` e `ServerError`.
 - [ ] `InvalidApiKeyError` e `PlanRestrictionError` geram um alerta para a equipe.
 - [ ] O resultado é gravado com a data, a geometria e o `request_id`.
-- [ ] A aplicação tem um caminho definido para quando a análise estiver indisponível.
+- [ ] Uma pessoa responsável vê as incidências e toma a decisão, inclusive quando a análise estiver indisponível.
 - [ ] O consumo previsto cabe no plano contratado.
 
 Para trocar a chave, gere a nova, atualize o segredo, reinicie a aplicação e só então revogue a antiga.

@@ -76,6 +76,7 @@ São os mesmos do SDK Android:
 
 - **Declarativo.** Você descreve a requisição. O SDK executa e devolve o resultado bruto, que você lê com um `Interpreter`.
 - **Os nomes são os da API.** Operações e recursos são strings, com constantes de conveniência (`OperationNames`, `ResourceTypes`). Um valor novo do catálogo pode ser usado antes de o SDK listá-lo.
+- **Apoio à decisão.** As análises mostram o que foi encontrado e não aprovam nem reprovam nada. A decisão é sempre do cliente.
 - **Nada é decidido por você.** O SDK não repete chamadas nem guarda resultados.
 
 ## Desenvolvimento
