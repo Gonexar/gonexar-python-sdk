@@ -17,6 +17,7 @@ from gonexar._internal.response_parser import parse_response
         ({"results": ["x"]}, "Result 0 is not an object"),
         ({"results": [{"value": {}}]}, "no operation name"),
         ({"results": [{"operation": "X"}]}, r"\(X\) has no value"),
+        ({"results": [{"operation": "X", "value": {}, "enrichments": ["a"]}]}, "enrichments"),
     ],
 )
 def test_unexpected_envelopes_are_refused(body: Any, message: str) -> None:
@@ -28,7 +29,7 @@ def test_value_and_enrichments_stay_raw_and_in_order() -> None:
     body = {
         "results": [
             {"operation": "A", "value": {"new": 1}, "enrichments": {"AREA": {"unit": "M"}}},
-            {"operation": "B", "value": None},
+            {"operation": "B", "value": None, "enrichments": None},
         ]
     }
     first, second = parse_response(json.dumps(body).encode(), None, None).results

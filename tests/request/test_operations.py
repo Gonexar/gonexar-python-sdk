@@ -62,6 +62,18 @@ def test_operation_does_not_follow_changes_to_the_input_given() -> None:
     assert operation.input == {"values": [1]}
 
 
+def test_changing_the_payload_does_not_change_the_operation() -> None:
+    operation = Operation(name="X", input={"values": [1]}, selection={"filters": ["A"]})
+    payload = operation.to_json()
+    payload["input"]["values"].append(2)
+    payload["selection"]["filters"].append("B")
+    assert operation.to_json() == {
+        "name": "X",
+        "input": {"values": [1]},
+        "selection": {"filters": ["A"]},
+    }
+
+
 def test_blank_names_are_refused() -> None:
     with pytest.raises(ValueError, match="Operation name"):
         Operation(name=" ", input={})

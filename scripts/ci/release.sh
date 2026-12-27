@@ -15,7 +15,8 @@
 set -euo pipefail
 
 mode="${1:-}"
-SEMVER='^[0-9]+\.[0-9]+\.[0-9]+$'
+# Sem zeros a esquerda: o SemVer os proibe e o build normalizaria 01.2.3 para 1.2.3.
+SEMVER='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 
 # O SDK Android guarda a versao em gradle.properties (sdk.version) e tem um build.gradle.kts raiz
 # sem `version =`, por isso este caso vem primeiro.

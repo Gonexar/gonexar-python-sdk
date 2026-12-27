@@ -38,8 +38,10 @@ def _operation_result(index: int, item: Any) -> OperationResult:
     if "value" not in item:
         raise InterpretationError(f"Result {index} ({operation}) has no value.")
     enrichments = item.get("enrichments")
+    if enrichments is not None and not isinstance(enrichments, dict):
+        raise InterpretationError(f"Result {index} ({operation}) enrichments is not an object.")
     return OperationResult(
         operation=operation,
         value=item["value"],
-        enrichments=enrichments if isinstance(enrichments, dict) else {},
+        enrichments=enrichments or {},
     )

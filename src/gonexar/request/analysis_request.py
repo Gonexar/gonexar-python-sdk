@@ -50,9 +50,9 @@ class Operation:
         object.__setattr__(self, "enrichments", tuple(self.enrichments))
 
     def to_json(self) -> dict[str, Any]:
-        body: dict[str, Any] = {"name": self.name, "input": self.input}
+        body: dict[str, Any] = {"name": self.name, "input": deepcopy(self.input)}
         if self.selection is not None:
-            body["selection"] = self.selection
+            body["selection"] = deepcopy(self.selection)
         if self.configuration is not None:
             body["configuration"] = self.configuration.to_json()
         if self.enrichments:

@@ -77,6 +77,17 @@ def test_null_missing_and_new_fields_do_not_break_the_reading() -> None:
     assert match.resource.fields["newField"] == 1
 
 
+def test_number_too_large_for_a_float_reads_as_missing() -> None:
+    [match] = interpret({"matches": [{**CONSERVATION_UNIT, "haTotal": 10**400}]}).matches
+    unit = match.resource.as_conservation_unit()
+    assert unit is not None
+    assert unit.ha_total is None
+
+    analysis = {**CONSERVATION_UNIT["analysis"], "areaHa": 10**400}
+    with pytest.raises(InterpretationError, match="needs"):
+        interpret({"matches": [{**CONSERVATION_UNIT, "analysis": analysis}]})
+
+
 def test_resource_the_sdk_does_not_know_stays_readable_in_fields() -> None:
     record = {**EMBARGO, "resource": "NEW_RESOURCE"}
     [match] = interpret({"matches": [record]}).matches

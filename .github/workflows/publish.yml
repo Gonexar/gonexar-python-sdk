@@ -15,10 +15,11 @@ on:
     branches: [developer, master, "release/**"]
   workflow_dispatch:
 
-# Publicacoes da mesma branch rodam em fila, nunca canceladas no meio.
+# Publicacoes da mesma branch rodam em fila, nunca canceladas: nem no meio, nem enquanto esperam
+# (o padrao do GitHub guarda uma so execucao pendente e descarta as outras).
 concurrency:
   group: publish-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  queue: max
 
 permissions:
   contents: read

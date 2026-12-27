@@ -3,6 +3,8 @@
 O SDK é configurado uma vez, com `Gonexar.initialize(config)`, quando a aplicação inicia.
 
 ```python
+import os
+
 from gonexar import Gonexar, GonexarConfig, HttpLogLevel
 
 Gonexar.initialize(

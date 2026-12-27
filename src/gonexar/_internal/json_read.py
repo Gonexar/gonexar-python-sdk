@@ -18,4 +18,9 @@ def opt_int(source: Mapping[str, Any], key: str) -> int | None:
 
 def opt_float(source: Mapping[str, Any], key: str) -> float | None:
     value = source.get(key)
-    return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else None
+    if not isinstance(value, int | float) or isinstance(value, bool):
+        return None
+    try:
+        return float(value)
+    except OverflowError:  # JSON integers have no size limit
+        return None
