@@ -1,0 +1,149 @@
+name: Publish SDK
+
+# pull_request -> dry run: gera o pacote X.Y.Z.devN e o confere, sem publicar.
+# developer    -> gera X.Y.Z.devN e guarda como artefato do workflow (o GitHub Packages nao tem
+#                 registro de pacotes Python).
+# master       -> merge de release/X.Y.Z: publica X.Y.Z no PyPI (quando a variavel PYPI_ENABLED existe)
+#                 e, depois, scripts/ci/release.sh publish cria a tag vX.Y.Z e a GitHub Release (notas
+#                 geradas), com o wheel e o sdist anexados.
+# A versao vem de `version` em pyproject.toml, gravada pelo workflow Release prepare a partir do nome
+# da branch release/X.Y.Z. Nunca edite a mao (docs/release-process.md).
+on:
+  push:
+    branches: [developer, master]
+  pull_request:
+    branches: [developer, master, "release/**"]
+  workflow_dispatch:
+
+# Publicacoes da mesma branch rodam em fila, nunca canceladas no meio.
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IS_RELEASE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # Fora da master, a versao ganha o sufixo .devN so neste runner; nada e commitado.
+      - name: Resolve version
+        id: version
+        run: |
+          VERSION=$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' pyproject.toml | head -n1)
+          if [ "$IS_RELEASE" != "true" ]; then
+            VERSION="$VERSION.dev$GITHUB_RUN_NUMBER"
+            sed -i -E "0,/^version[[:space:]]*=/s/^version[[:space:]]*=.*/version = \"$VERSION\"/" pyproject.toml
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Versao: $VERSION"
+
+      # Re-executar o mesmo merge e seguro (a tag aponta para este commit); um merge novo com a
+      # versao de uma release ja lancada falha antes de publicar qualquer coisa.
+      - name: Ensure release version is new
+        if: env.IS_RELEASE == 'true'
+        env:
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          if TAG_SHA=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}") && [ "$TAG_SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::A tag $TAG ja aponta para $TAG_SHA. Abra a proxima release/X.Y.Z a partir de developer."
+            exit 1
+          fi
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . --group dev
+
+      - name: Unit tests
+        run: pytest
+
+      - name: Build wheel and sdist
+        run: |
+          python -m build
+          twine check --strict dist/*
+
+      # O pacote que sai daqui precisa instalar e importar sozinho, fora do repositorio.
+      - name: Smoke test the wheel
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python -m venv "$RUNNER_TEMP/smoke"
+          "$RUNNER_TEMP/smoke/bin/pip" install --quiet dist/*.whl
+          cd "$RUNNER_TEMP"
+          smoke/bin/python -c 'import os, gonexar; assert gonexar.__version__ == os.environ["VERSION"], gonexar.__version__'
+
+      - name: Upload package as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gonexar-python-sdk
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Summary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: echo "### Gonexar Python SDK $VERSION" >> "$GITHUB_STEP_SUMMARY"
+
+  # PyPI por Trusted Publishing (token OIDC do GitHub Actions, sem secret). So roda depois que o
+  # publisher for cadastrado no PyPI e a variavel de repositorio PYPI_ENABLED=true for criada
+  # (docs/PUBLISHING.md). Uma versao do PyPI nunca pode ser substituida: re-execucoes a ignoram.
+  pypi:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && vars.PYPI_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: gonexar-python-sdk
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  # Mesmo script da API, do gateway, do site e do SDK Android: tag vX.Y.Z no commit do merge e GitHub
+  # Release com notas geradas desde a tag anterior. Idempotente; os pacotes sao anexados (ou
+  # substituidos) depois. Com o PyPI desligado (job "skipped"), a release sai mesmo assim.
+  release:
+    needs: [build, pypi]
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (needs.pypi.result == 'success' || needs.pypi.result == 'skipped') &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: gonexar-python-sdk
+          path: dist/
+
+      - name: Create tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          scripts/ci/release.sh publish
+          VERSION=$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' pyproject.toml | head -n1)
+          gh release upload "v$VERSION" dist/* --clobber

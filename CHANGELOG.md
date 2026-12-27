@@ -1,0 +1,15 @@
+# Changelog
+
+Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
+
+O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
+e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
+
+## [Unreleased]
+
+### Added
+- Primeira versão beta do SDK, com a mesma arquitetura do SDK Android: `Gonexar.initialize(GonexarConfig)` e `Gonexar.analyze(request, client_request_id)`.
+- Análise `CAR_REGULATORY_ASSESSMENT`: `Operations.car_regulatory_assessment(geometry)`, com `Polygon` e `MultiPolygon`, e `Interpreters.CAR_REGULATORY_ASSESSMENT`. Cada match traz `relation`, `area_ha`, `percent` e um `Resource` com as visões `as_conservation_unit()`, `as_embargo()` e `as_indigenous_land()`.
+- Request declarativo (`AnalysisRequest`, `Operation`) e resultado bruto (`AnalysisResult`, `OperationResult`), com `Interpreter` para leitura tipada.
+- Hierarquia `GonexarError`, com `error_code` e `http_status` da API.
+- CI de testes e workflows de release e publicação.

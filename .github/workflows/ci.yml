@@ -1,0 +1,90 @@
+name: CI
+
+# Fluxo developer -> release/X.Y.Z -> master (docs/release-process.md), igual no SDK Android, na API,
+# no gateway e no site:
+#   - testes: em PR para developer ou release/** (correcoes feitas na branch de release). O PR
+#     release/X -> master nao repete os testes: todo commit ali ja passou por um PR testado. O job
+#     aparece como "skipped", o que conta como sucesso para checks obrigatorios.
+#   - version-check: em PR para master, a versao de pyproject.toml precisa ser nova, maior que a
+#     ultima tag vX.Y.Z e igual ao X.Y.Z da branch release/X.Y.Z.
+#   - publicacao, tag e GitHub Release: no publish.yml, no push em master.
+on:
+  pull_request:
+    branches: [developer, master, "release/**"]
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  version-check:
+    if: github.base_ref == 'master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify version bump
+        run: scripts/ci/release.sh check
+
+  lint:
+    if: github.base_ref != 'master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . --group dev
+
+      - name: Lint and format
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Type check
+        run: mypy
+
+  test:
+    if: github.base_ref != 'master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . --group dev
+
+      - name: Unit tests and coverage report
+        run: >
+          pytest --cov --cov-report=term --cov-report=html:reports/coverage
+          --junitxml=reports/junit.xml
+
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gonexar-reports-${{ matrix.python-version }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14
