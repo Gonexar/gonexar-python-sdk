@@ -1,0 +1,30 @@
+# Publicação
+
+| Origem | Versão | Destino |
+|---|---|---|
+| Pull request | `X.Y.Z.devN` | Só o artefato do workflow, para conferir o pacote |
+| `developer` | `X.Y.Z.devN` | Só o artefato do workflow (o GitHub Packages não tem registro de pacotes Python) |
+| `master` | `X.Y.Z` | GitHub Release e, quando habilitado, PyPI |
+
+## Habilitar o PyPI
+
+O job `pypi` usa [Trusted Publishing](https://docs.pypi.org/trusted-publishers/): o PyPI aceita o token OIDC do GitHub Actions, sem nenhum secret guardado. Enquanto a configuração abaixo não existir, o job é pulado e a GitHub Release sai normalmente.
+
+1. No PyPI, cadastre um *pending publisher* em **Your account > Publishing**:
+   - PyPI Project Name: `gonexar`
+   - Owner: `Gonexar`
+   - Repository name: `gonexar-python-sdk`
+   - Workflow name: `publish.yml`
+   - Environment name: `pypi`
+2. No GitHub, crie o environment `pypi` em **Settings > Environments**.
+3. No GitHub, crie a variável de repositório `PYPI_ENABLED` com o valor `true` em **Settings > Secrets and variables > Actions > Variables**.
+
+Uma versão publicada no PyPI nunca pode ser substituída, mesmo depois de apagada.
+
+A página do projeto no PyPI é o `docs/pypi.md`. Ela não aponta para o repositório, que é privado. O wheel e o sdist publicados são públicos e trazem o código-fonte do SDK.
+
+## Versões
+
+O SDK segue o [Semantic Versioning](https://semver.org/lang/pt-BR/). Enquanto for beta, a versão é `0.x`: uma `MINOR` pode mudar a API pública, e o CHANGELOG traz o que mudar.
+
+A API pública é o que `gonexar` exporta em `__all__`. Módulos que começam com `_` são internos.
