@@ -11,7 +11,7 @@ Mesmo processo do SDK Android (`gonexar-android-sdk`), da API (`geo-sentinel-api
    - Espere o workflow terminar antes de abrir o PR para `master`: o commit dele é feito com o `GITHUB_TOKEN`, que não dispara os checks do PR.
 3. Correções da release: PR para `release/X.Y.Z` (os testes rodam nesses PRs). Atualize o `CHANGELOG.md` aqui, na seção da versão.
 4. **PR `release/X.Y.Z` -> `master`.** O job `version-check` reprova o PR se a versão não for nova, não for maior que a última tag ou não bater com o nome da branch.
-5. **Merge em `master`:** o workflow **Publish SDK** testa, gera o wheel e o sdist, publica no PyPI (quando habilitado; veja [Publicação](PUBLISHING.md)), cria a tag `vX.Y.Z` no commit do merge e a GitHub Release com notas geradas, com os pacotes anexados. Re-executar é seguro.
+5. **Merge em `master`:** o workflow **Publish SDK** testa, gera o wheel e o sdist, publica no PyPI (quando habilitado; veja [Publicação](PUBLISHING.md)), cria a tag `vX.Y.Z` no commit do merge e a GitHub Release com notas geradas, com os pacotes anexados. Por fim, registra a versão na API, para aprovação no admin do site. Re-executar é seguro.
 6. Back-merge: PR `release/X.Y.Z` -> `developer`.
 
 Nunca edite a versão à mão: ela vem do nome da branch.
@@ -21,5 +21,5 @@ Nunca edite a versão à mão: ela vem do nome da branch.
 - `scripts/ci/release.sh prepare|check|publish`: a mesma implementação dos outros repositórios, que aqui também reconhece `pyproject.toml`.
 - `.github/workflows/ci.yml`: lint, tipos e testes (Python 3.10 a 3.14) nos PRs para `developer` e `release/**`; `version-check` nos PRs para `master`.
 - `.github/workflows/release-prepare.yml`: push em `release/**`.
-- `.github/workflows/publish.yml`: pacotes, PyPI, tag e GitHub Release.
+- `.github/workflows/publish.yml`: pacotes, PyPI, tag, GitHub Release e registro no site.
 - Para bloquear o merge de verdade, marque os checks como obrigatórios na proteção de `developer` e `master`.

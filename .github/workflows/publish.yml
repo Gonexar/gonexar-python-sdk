@@ -5,7 +5,8 @@ name: Publish SDK
 #                 registro de pacotes Python).
 # master       -> merge de release/X.Y.Z: publica X.Y.Z no PyPI (quando a variavel PYPI_ENABLED existe)
 #                 e, depois, scripts/ci/release.sh publish cria a tag vX.Y.Z e a GitHub Release (notas
-#                 geradas), com o wheel e o sdist anexados.
+#                 geradas), com o wheel e o sdist anexados. Por fim, registra a versao na API para
+#                 aprovacao no site.
 # A versao vem de `version` em pyproject.toml, gravada pelo workflow Release prepare a partir do nome
 # da branch release/X.Y.Z. Nunca edite a mao (docs/release-process.md).
 on:
@@ -70,6 +71,11 @@ jobs:
 
       - name: Unit tests
         run: pytest
+
+      # O que a release envia ao site (job site), montado em toda execucao para pegar cedo uma analise
+      # sem textos em publication/sdk-page.json.
+      - name: Check SDK publication payload
+        run: python scripts/ci/sdk_publication_payload.py "$RUNNER_TEMP/sdk-publication.json"
 
       - name: Build wheel and sdist
         run: |
@@ -148,3 +154,55 @@ jobs:
           scripts/ci/release.sh publish
           VERSION=$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' pyproject.toml | head -n1)
           gh release upload "v$VERSION" dist/* --clobber
+
+  # Registra a versao na API como PENDING, igual ao SDK Android; ela so aparece no site depois de
+  # aprovada no admin (docs/PUBLISHING.md). So roda depois do PyPI, porque a pagina ensina a instalar
+  # de la. Autentica com o token OIDC do GitHub Actions: a API aceita este repositorio na master.
+  # 201 = nova, 200 = reenvio de uma pendente ou rejeitada, 409 = ja aprovada ou revogada.
+  site:
+    needs: [build, pypi, release]
+    if: >-
+      !cancelled() && needs.pypi.result == 'success' && needs.release.result == 'success' &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: gonexar-python-sdk
+          path: dist/
+
+      # A hora e a do envio ao PyPI, que leva alguns segundos para aparecer na API publica dele.
+      - name: Build SDK publication payload
+        run: |
+          python -m pip install --quiet dist/*.whl
+          VERSION=$(python -c 'import gonexar; print(gonexar.__version__)')
+          PUBLISHED_AT=$(curl -sSf --retry 8 --retry-delay 10 --retry-all-errors \
+            "https://pypi.org/pypi/gonexar/$VERSION/json" | jq -er '.urls[0].upload_time_iso_8601')
+          python scripts/ci/sdk_publication_payload.py sdk-publication.json --published-at "$PUBLISHED_AT"
+
+      - name: Submit SDK publication for approval
+        env:
+          SDK_PUBLICATIONS_URL: ${{ vars.SDK_PUBLICATIONS_URL || 'https://api.gonexar.com/v1/ci/sdk-publications' }}
+        run: |
+          TOKEN=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=gonexar-sdk-publications" | jq -r .value)
+          echo "::add-mask::$TOKEN"
+          STATUS=$(curl -sS -o response.json -w '%{http_code}' -X POST "$SDK_PUBLICATIONS_URL" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            --data-binary @sdk-publication.json)
+          cat response.json; echo
+          case "$STATUS" in
+            200|201) echo "Publicacao registrada ($STATUS), aguardando aprovacao no admin." ;;
+            409) echo "::notice::Esta versao ja foi aprovada ou revogada no admin. Nada a enviar." ;;
+            *) echo "::error::A API respondeu $STATUS ao registrar a publicacao."; exit 1 ;;
+          esac
