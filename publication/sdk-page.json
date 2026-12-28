@@ -4,11 +4,11 @@
     "id": "gonexar-python-sdk",
     "name": "Gonexar Python SDK",
     "platform": "python",
-    "description": "For Python applications that need to know whether a rural property overlaps conservation units, ICMBio embargoes, or indigenous lands.",
+    "description": "For Python applications that integrate with the Gonexar geospatial analysis API, with authentication, requests, and typed results ready to use.",
     "localized": {
       "description": {
-        "pt-BR": "Para aplicações Python que precisam saber se um imóvel rural se sobrepõe a unidades de conservação, embargos do ICMBio ou terras indígenas.",
-        "en": "For Python applications that need to know whether a rural property overlaps conservation units, ICMBio embargoes, or indigenous lands."
+        "pt-BR": "Para aplicações Python que se integram à API de análise geoespacial do Gonexar, com autenticação, requisições e resultados tipados prontos para usar.",
+        "en": "For Python applications that integrate with the Gonexar geospatial analysis API, with authentication, requests, and typed results ready to use."
       }
     }
   },
@@ -51,7 +51,7 @@
           "SDKs",
           "Python"
         ],
-        "sdkDescription": "Para aplicações Python que precisam saber se um imóvel rural se sobrepõe a unidades de conservação, embargos do ICMBio ou terras indígenas.",
+        "sdkDescription": "Para aplicações Python que se integram à API de análise geoespacial do Gonexar, com autenticação, requisições e resultados tipados prontos para usar.",
         "documentationCta": "Ver documentação no PyPI",
         "currentVersion": "Versão atual",
         "publishedAt": "Publicado em",
@@ -115,7 +115,7 @@
           "SDKs",
           "Python"
         ],
-        "sdkDescription": "For Python applications that need to know whether a rural property overlaps conservation units, ICMBio embargoes, or indigenous lands.",
+        "sdkDescription": "For Python applications that integrate with the Gonexar geospatial analysis API, with authentication, requests, and typed results ready to use.",
         "documentationCta": "View documentation on PyPI",
         "currentVersion": "Current version",
         "publishedAt": "Published on",

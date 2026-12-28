@@ -1,6 +1,6 @@
 # Guia de integração do SDK Python do Gonexar
 
-Com o SDK, a sua aplicação Python envia o polígono de um imóvel rural ao Gonexar e recebe cada unidade de conservação, embargo do ICMBio e terra indígena que ele toca, com a área sobreposta em hectares e o percentual do imóvel.
+O SDK facilita a integração da sua aplicação Python com a API do Gonexar. Este guia usa a primeira análise disponível, a `CAR_REGULATORY_ASSESSMENT`: a aplicação envia o polígono de um imóvel rural e recebe cada unidade de conservação, embargo do ICMBio e terra indígena que ele toca, com a área sobreposta em hectares e o percentual do imóvel.
 
 **A análise é um apoio à decisão.** Ela mostra os registros encontrados, mas não aprova nem reprova um imóvel. A decisão, e a responsabilidade por ela, é sempre do cliente.
 
