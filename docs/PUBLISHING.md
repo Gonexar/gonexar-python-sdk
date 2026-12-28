@@ -21,7 +21,7 @@ O job `pypi` usa [Trusted Publishing](https://docs.pypi.org/trusted-publishers/)
 
 Uma versão publicada no PyPI nunca pode ser substituída, mesmo depois de apagada.
 
-A página do projeto no PyPI é o `docs/pypi.md`. Ela não aponta para o repositório, que é privado. O wheel e o sdist publicados são públicos e trazem o código-fonte do SDK.
+A página do projeto no PyPI é o `docs/pypi.md`. Ela aponta para a documentação do repositório, com links absolutos para a `master`, que só abrem para o público se o repositório for público. O wheel e o sdist publicados são públicos e trazem o código-fonte do SDK.
 
 ## Página no site
 

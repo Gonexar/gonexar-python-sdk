@@ -7,7 +7,7 @@ name = "gonexar"
 # Gravada pelo workflow Release prepare a partir do nome da branch release/X.Y.Z. Não edite à mão.
 version = "0.1.1"
 description = "SDK oficial do Gonexar para Python: integre a API de análise geoespacial à sua aplicação."
-# Página do PyPI: sem links para o repositório, que é privado.
+# Página do PyPI: os links para o repositório precisam ser absolutos.
 readme = "docs/pypi.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -32,6 +32,9 @@ dependencies = ["httpx>=0.27,<1"]
 
 [project.urls]
 Homepage = "https://www.gonexar.com"
+Repository = "https://github.com/Gonexar/gonexar-python-sdk"
+Documentation = "https://github.com/Gonexar/gonexar-python-sdk/tree/master/docs"
+Changelog = "https://github.com/Gonexar/gonexar-python-sdk/blob/master/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
