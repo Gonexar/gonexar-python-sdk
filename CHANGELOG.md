@@ -7,6 +7,9 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Added
+- Cada release registra a versão na API do Gonexar, para aparecer no site depois de aprovada.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

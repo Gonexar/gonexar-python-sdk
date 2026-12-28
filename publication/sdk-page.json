@@ -1,0 +1,182 @@
+{
+  "payloadSchemaVersion": "1.1.0",
+  "sdk": {
+    "id": "gonexar-python-sdk",
+    "name": "Gonexar Python SDK",
+    "platform": "python",
+    "description": "For Python applications that need to know whether a rural property overlaps conservation units, ICMBio embargoes, or indigenous lands.",
+    "localized": {
+      "description": {
+        "pt-BR": "Para aplicações Python que precisam saber se um imóvel rural se sobrepõe a unidades de conservação, embargos do ICMBio ou terras indígenas.",
+        "en": "For Python applications that need to know whether a rural property overlaps conservation units, ICMBio embargoes, or indigenous lands."
+      }
+    }
+  },
+  "api": {
+    "catalog": "analysis",
+    "catalogVersion": "1.0.0"
+  },
+  "capabilities": {
+    "car_regulatory_assessment": {
+      "id": "gonexar.python.operation.car.regulatory.assessment",
+      "name": "CAR_REGULATORY_ASSESSMENT",
+      "category": "CORE",
+      "description": {
+        "pt-BR": "Cruza o polígono de um imóvel rural com unidades de conservação, embargos do ICMBio e terras indígenas. Cada registro encontrado traz a área sobreposta em hectares e o percentual do imóvel.",
+        "en": "Checks a rural property's polygon against conservation units, ICMBio embargoes, and indigenous lands. Each match brings the overlapping area in hectares and the percentage of the property."
+      },
+      "parameters": {
+        "geometry": {
+          "pt-BR": "Polígono do imóvel, enviado como a geometria da operação. Outros tipos lançam TypeError.",
+          "en": "The property's polygon, sent as the operation geometry. Other types raise TypeError."
+        }
+      },
+      "returns": {
+        "pt-BR": "Uma operação CAR_REGULATORY_ASSESSMENT para AnalysisRequest.",
+        "en": "A CAR_REGULATORY_ASSESSMENT operation for AnalysisRequest."
+      }
+    }
+  },
+  "localization": {
+    "defaultLocale": "pt-BR",
+    "supportedLocales": [
+      "pt-BR",
+      "en"
+    ],
+    "messages": {
+      "pt-BR": {
+        "breadcrumb": [
+          "Início",
+          "Desenvolvedores",
+          "SDKs",
+          "Python"
+        ],
+        "sdkDescription": "Para aplicações Python que precisam saber se um imóvel rural se sobrepõe a unidades de conservação, embargos do ICMBio ou terras indígenas.",
+        "documentationCta": "Ver documentação no PyPI",
+        "currentVersion": "Versão atual",
+        "publishedAt": "Publicado em",
+        "compatibility": "Compatibilidade",
+        "installation": "Instalação",
+        "installationInstruction": "Instale o pacote no ambiente virtual da sua aplicação.",
+        "availableCapabilities": "Análises disponíveis",
+        "capabilitiesDescription": "As operações que este SDK expõe, lidas do manifesto de capacidades. Abra uma linha para ver a assinatura, os parâmetros e o retorno.",
+        "all": "Todas",
+        "core": "Core",
+        "operation": "Operação",
+        "category": "Categoria",
+        "parameters": "Parâmetros",
+        "return": "Retorno",
+        "signature": "Assinatura",
+        "parameter": "Parâmetro",
+        "type": "Tipo",
+        "required": "Obrigatório",
+        "nullable": "Nulo",
+        "default": "Padrão",
+        "description": "Descrição",
+        "returns": "Retorno",
+        "apiOperation": "Operação da API",
+        "implementation": "Implementação",
+        "versions": "Versões",
+        "versionHistory": "histórico do SDK",
+        "versionsDescription": "Versões publicadas, da mais nova para a mais antiga. A versão atual aparece destacada.",
+        "compatibilityDescription": "Versões mínimas exigidas e a versão mais nova em que o SDK foi testado.",
+        "minimum": "Mínimo",
+        "testedThrough": "Testado até",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "unknown": "Não informado",
+        "requiredCount": "obrigatórios",
+        "parameterCount": "parâmetros",
+        "channelLabels": {
+          "ALPHA": "ALPHA",
+          "BETA": "BETA",
+          "RC": "RC",
+          "STABLE": "ESTÁVEL"
+        },
+        "repositoryLabels": {
+          "LOCAL": "Local",
+          "PYPI": "PyPI"
+        },
+        "version": "Versão",
+        "channel": "Canal",
+        "repositories": "Repositórios",
+        "tag": "Tag",
+        "commit": "Commit",
+        "current": "Atual",
+        "newer": "Mais nova",
+        "viewRelease": "Ver release",
+        "noReleaseNotes": "Sem notas de release",
+        "python": "Python"
+      },
+      "en": {
+        "breadcrumb": [
+          "Home",
+          "Developers",
+          "SDKs",
+          "Python"
+        ],
+        "sdkDescription": "For Python applications that need to know whether a rural property overlaps conservation units, ICMBio embargoes, or indigenous lands.",
+        "documentationCta": "View documentation on PyPI",
+        "currentVersion": "Current version",
+        "publishedAt": "Published on",
+        "compatibility": "Compatibility",
+        "installation": "Installation",
+        "installationInstruction": "Install the package in your application's virtual environment.",
+        "availableCapabilities": "Available analyses",
+        "capabilitiesDescription": "Operations exposed by this SDK, read from the capabilities manifest. Expand a row to view its signature, parameters, and return type.",
+        "all": "All",
+        "core": "Core",
+        "operation": "Operation",
+        "category": "Category",
+        "parameters": "Parameters",
+        "return": "Return",
+        "signature": "Signature",
+        "parameter": "Parameter",
+        "type": "Type",
+        "required": "Required",
+        "nullable": "Nullable",
+        "default": "Default",
+        "description": "Description",
+        "returns": "Return",
+        "apiOperation": "API operation",
+        "implementation": "Implementation",
+        "versions": "Versions",
+        "versionHistory": "SDK version history",
+        "versionsDescription": "Published versions, newest first. The current version is highlighted.",
+        "compatibilityDescription": "Minimum required versions and the latest versions against which the SDK has been tested.",
+        "minimum": "Minimum",
+        "testedThrough": "Tested through",
+        "copy": "Copy",
+        "copied": "Copied",
+        "unknown": "Not specified",
+        "requiredCount": "required",
+        "parameterCount": "parameters",
+        "channelLabels": {
+          "ALPHA": "ALPHA",
+          "BETA": "BETA",
+          "RC": "RC",
+          "STABLE": "STABLE"
+        },
+        "repositoryLabels": {
+          "LOCAL": "Local",
+          "PYPI": "PyPI"
+        },
+        "version": "Version",
+        "channel": "Channel",
+        "repositories": "Repositories",
+        "tag": "Tag",
+        "commit": "Commit",
+        "current": "Current",
+        "newer": "Newer",
+        "viewRelease": "View release",
+        "noReleaseNotes": "No release notes",
+        "python": "Python"
+      }
+    }
+  },
+  "links": {
+    "documentation": "https://pypi.org/project/gonexar/",
+    "releases": "https://pypi.org/project/gonexar/#history",
+    "repository": null
+  }
+}
