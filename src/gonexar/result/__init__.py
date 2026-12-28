@@ -1,9 +1,29 @@
 from gonexar.result.analysis_result import AnalysisResult, Interpreter, OperationResult
-from gonexar.result.interpreters import CarRegulatoryMatch, CarRegulatoryResult, Interpreters
-from gonexar.result.resource import ConservationUnit, Embargo, IndigenousLand, Resource
+from gonexar.result.interpreters import (
+    CarRegulatoryMatch,
+    CarRegulatoryResult,
+    Interpreters,
+    LocationIntersectsMatch,
+    LocationIntersectsResult,
+    LocationProximityMatch,
+    LocationProximityResult,
+    RouteIntersectsMatch,
+    RouteIntersectsResult,
+)
+from gonexar.result.resource import (
+    Area,
+    ConservationUnit,
+    Embargo,
+    IndigenousLand,
+    Measurement,
+    Prison,
+    Resource,
+    SigefParcel,
+)
 
 __all__ = [
     "AnalysisResult",
+    "Area",
     "CarRegulatoryMatch",
     "CarRegulatoryResult",
     "ConservationUnit",
@@ -11,6 +31,15 @@ __all__ = [
     "IndigenousLand",
     "Interpreter",
     "Interpreters",
+    "LocationIntersectsMatch",
+    "LocationIntersectsResult",
+    "LocationProximityMatch",
+    "LocationProximityResult",
+    "Measurement",
     "OperationResult",
+    "Prison",
     "Resource",
+    "RouteIntersectsMatch",
+    "RouteIntersectsResult",
+    "SigefParcel",
 ]

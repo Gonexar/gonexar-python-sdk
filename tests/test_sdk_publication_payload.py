@@ -61,7 +61,9 @@ def test_dry_run_claims_no_publication() -> None:
 
 
 def test_capability_describes_the_code() -> None:
-    [capability] = build()["capabilities"]
+    capabilities = {c["implementation"]["method"]: c for c in build()["capabilities"]}
+    assert capabilities.keys() == PAGE["capabilities"].keys()
+    capability = capabilities["car_regulatory_assessment"]
     assert capability["implementation"] == {
         "class": "gonexar.Operations",
         "method": "car_regulatory_assessment",
@@ -71,6 +73,11 @@ def test_capability_describes_the_code() -> None:
     assert parameter["type"] == "Polygon | MultiPolygon"
     assert parameter["required"] is True
     assert parameter["nullable"] is False
+
+    parameters = {p["name"]: p for p in capabilities["route_intersects"]["parameters"]}
+    assert parameters["radius_detection"]["required"] is True
+    assert parameters["configuration"]["required"] is False
+    assert parameters["configuration"]["nullable"] is True
 
 
 def test_texts_that_do_not_match_the_code_are_all_reported() -> None:
@@ -84,7 +91,7 @@ def test_texts_that_do_not_match_the_code_are_all_reported() -> None:
     assert len(error.value.args[0]) == 3
 
     page["capabilities"] = {}
-    with pytest.raises(ValueError, match="no texts for"):
+    with pytest.raises(ValueError, match=r"no texts for Operations\.car_regulatory_assessment"):
         build(page)
 
 

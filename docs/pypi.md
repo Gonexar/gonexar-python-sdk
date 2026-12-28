@@ -2,9 +2,14 @@
 
 O SDK facilita a integração da sua aplicação Python com a API de análise geoespacial do Gonexar. Ele cuida da autenticação, monta as requisições, converte as respostas em objetos tipados e transforma cada falha em uma exceção própria.
 
-As análises da API chegam ao SDK aos poucos. Nesta versão **beta**, a primeira disponível é a `CAR_REGULATORY_ASSESSMENT`, que cruza o polígono de um imóvel rural com unidades de conservação, embargos do ICMBio e terras indígenas e devolve cada registro encontrado, com a área sobreposta em hectares e o percentual do imóvel.
+Análises disponíveis nesta versão **beta**:
 
-O SDK só fala com a API do Gonexar (`https://api.gonexar.com/v1/`) e nunca decide o que perguntar. A sua aplicação monta cada requisição e recebe cada resultado.
+- [`CAR_REGULATORY_ASSESSMENT`](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/analises.md#car_regulatory_assessment)
+- [`LOCATION_INTERSECTS`](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/analises.md#location_intersects)
+- [`LOCATION_PROXIMITY`](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/analises.md#location_proximity)
+- [`ROUTE_INTERSECTS`](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/analises.md#route_intersects)
+
+O código-fonte e a documentação completa, com exemplos detalhados de cada análise, estão no [repositório do SDK no GitHub](https://github.com/Gonexar/gonexar-python-sdk).
 
 As análises são um **apoio à decisão**: mostram o que foi encontrado e não aprovam nem reprovam nada. A decisão é sempre do cliente.
 
@@ -57,17 +62,52 @@ if car is not None:
         print(f"{match.resource.type}: {match.area_ha} ha ({match.percent}% do imóvel)")
 ```
 
+### Ponto e rota
+
+```python
+from gonexar import AreaClassifications, AreaSelection, Route
+
+militares = AreaSelection(classifications=[AreaClassifications.MILITARY])
+ponto = Point(latitude=-23.5489, longitude=-46.6388)
+rota = Route.of([Point(-23.549, -46.642), Point(-23.549, -46.636)])
+
+result = Gonexar.analyze(
+    AnalysisRequest(
+        Operations.location_proximity(ponto, threshold=500, selection=militares),
+        Operations.route_intersects(rota, radius_detection=200, selection=militares),
+    )
+)
+
+perto = result.result_of(OperationNames.LOCATION_PROXIMITY)
+if perto is not None:
+    for match in perto.interpret(Interpreters.LOCATION_PROXIMITY).matches:
+        print(f"{match.resource.title}: {match.distance_meters} m")
+
+cruzadas = result.result_of(OperationNames.ROUTE_INTERSECTS)
+if cruzadas is not None:
+    for match in cruzadas.interpret(Interpreters.ROUTE_INTERSECTS).matches:
+        if match.intersected:
+            print(f"{match.resource.title}: {match.percent_route_inside}% da rota")
+        else:
+            print(f"{match.resource.title}: passa a {match.distance_meters} m")
+```
+
+As distâncias vão de 50 a 500 metros, de 50 em 50.
+
 ## Resultado
 
-Cada match traz `area_ha`, `percent` (de 0 a 100) e o registro encontrado em `resource`, com uma visão tipada por base:
+Cada match traz as medidas da análise e o registro encontrado em `resource`, com uma visão tipada por base:
 
 | `resource.type` | Base | Visão tipada |
 |---|---|---|
+| `AREA` | Áreas classificadas | `as_area()` |
+| `PRISON` | Presídios | `as_prison()` |
 | `CONSERVATION_UNITY_BR` | Unidades de conservação | `as_conservation_unit()` |
 | `EMBARGOS_ICMBIO` | Embargos do ICMBio | `as_embargo()` |
 | `INDIGENOUS_LANDS_BR` | Terras indígenas | `as_indigenous_land()` |
+| `SIGEF` | Parcelas certificadas do SIGEF | `as_sigef_parcel()` |
 
-Não some os percentuais: registros diferentes podem cobrir a mesma área do imóvel.
+A `CAR_REGULATORY_ASSESSMENT` consulta sempre unidades de conservação, embargos e terras indígenas. Não some os percentuais dela: registros diferentes podem cobrir a mesma área do imóvel.
 
 ## Erros
 
@@ -85,11 +125,18 @@ Toda chamada à API que falha lança um `GonexarError`, com `error_code` e `http
 
 Um valor inválido no seu código, como uma coordenada fora do intervalo, lança `ValueError`, antes de qualquer chamada.
 
+## Documentação
+
+- [Integração](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/integracao.md): da instalação à produção, com FastAPI, Celery e GeoJSON
+- [Análises](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/analises.md): exemplos detalhados de cada análise
+- [Configuração](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/configuracao.md): a API key, o tempo das chamadas e os logs
+- [Erros](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/erros.md): cada exceção e como tratar
+- [CHANGELOG](https://github.com/Gonexar/gonexar-python-sdk/blob/master/CHANGELOG.md): o que mudou em cada versão
+
 ## O que ainda não está no beta
 
-- As análises sobre o recurso `AREA` (`LOCATION_INTERSECTS`, `LOCATION_PROXIMITY` e `ROUTE_INTERSECTS`).
 - O monitoramento e os eventos de entrada e saída.
 
 ## Licença
 
-Apache License 2.0. Mais sobre o Gonexar em [gonexar.com](https://www.gonexar.com).
+[Apache License 2.0](https://github.com/Gonexar/gonexar-python-sdk/blob/master/LICENSE). Mais sobre o Gonexar em [gonexar.com](https://www.gonexar.com).

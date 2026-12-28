@@ -2,9 +2,12 @@
 
 O SDK facilita a integração da sua aplicação Python com a API de análise geoespacial do Gonexar. Ele cuida da autenticação, monta as requisições, converte as respostas em objetos tipados e transforma cada falha em uma exceção própria.
 
-As análises da API chegam ao SDK aos poucos. Nesta versão **beta**, a primeira disponível é a `CAR_REGULATORY_ASSESSMENT`, que cruza o polígono de um imóvel rural com unidades de conservação, embargos do ICMBio e terras indígenas e devolve cada registro encontrado, com a área sobreposta em hectares e o percentual do imóvel.
+Análises disponíveis nesta versão **beta**:
 
-O SDK só fala com a API do Gonexar (`https://api.gonexar.com/v1/`) e nunca decide o que perguntar. A sua aplicação monta cada requisição e recebe cada resultado.
+- [`CAR_REGULATORY_ASSESSMENT`](docs/analises.md#car_regulatory_assessment)
+- [`LOCATION_INTERSECTS`](docs/analises.md#location_intersects)
+- [`LOCATION_PROXIMITY`](docs/analises.md#location_proximity)
+- [`ROUTE_INTERSECTS`](docs/analises.md#route_intersects)
 
 As análises são um **apoio à decisão**: mostram o que foi encontrado e não aprovam nem reprovam nada. A decisão é sempre do cliente.
 
@@ -14,7 +17,7 @@ As análises são um **apoio à decisão**: mostram o que foi encontrado e não 
 |---|---|
 | [Integração](docs/integracao.md) | Incorporar o SDK na sua aplicação, da instalação à produção |
 | [Configuração](docs/configuracao.md) | `GonexarConfig`, a API key, o tempo das chamadas e os logs |
-| [Análises](docs/analises.md) | Montar uma requisição, chamar `analyze` e ler o resultado |
+| [Análises](docs/analises.md) | Exemplos detalhados de cada análise: código, requisição, resposta e leitura do resultado |
 | [Erros](docs/erros.md) | Cada `GonexarError` e como tratar |
 | [Publicação](docs/PUBLISHING.md) | Versões, pacotes e PyPI (para quem mantém o SDK) |
 | [Processo de release](docs/release-process.md) | Como abrir, validar e lançar uma versão (para quem mantém o SDK) |
@@ -31,7 +34,7 @@ As análises são um **apoio à decisão**: mostram o que foi encontrado e não 
 pip install gonexar
 ```
 
-Enquanto o SDK for beta, uma versão `0.x` nova pode mudar a API pública. Fixe a versão no seu projeto, por exemplo `gonexar==0.1.1`.
+Enquanto o SDK for beta, uma versão `0.x` nova pode mudar a API pública. Fixe a versão no seu projeto, por exemplo `gonexar==0.2.0`.
 
 ## Início rápido
 
@@ -71,7 +74,6 @@ if car is not None:
 
 ## O que ainda não está no beta
 
-- As análises sobre o recurso `AREA` (`LOCATION_INTERSECTS`, `LOCATION_PROXIMITY` e `ROUTE_INTERSECTS`).
 - O monitoramento e os eventos de entrada e saída.
 
 ## Princípios
@@ -79,7 +81,7 @@ if car is not None:
 São os mesmos do SDK Android:
 
 - **Declarativo.** Você descreve a requisição. O SDK executa e devolve o resultado bruto, que você lê com um `Interpreter`.
-- **Os nomes são os da API.** Operações e recursos são strings, com constantes de conveniência (`OperationNames`, `ResourceTypes`). Um valor novo do catálogo pode ser usado antes de o SDK listá-lo.
+- **Os nomes são os da API.** Operações e recursos são strings, com constantes de conveniência (`OperationNames`, `ResourceTypes`, `AreaClassifications`...). Um valor novo do catálogo pode ser usado antes de o SDK listá-lo.
 - **Nada é decidido por você.** O SDK não repete chamadas nem guarda resultados.
 
 ## Desenvolvimento
