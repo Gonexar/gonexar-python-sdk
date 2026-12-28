@@ -68,6 +68,33 @@ class MultiPolygon(Geometry):
         return f"MULTIPOLYGON({', '.join(polygon._rings() for polygon in self.polygons)})"
 
 
+@dataclass(frozen=True)
+class Route(Geometry):
+    """A route made of one or more lines, each with at least two different points.
+
+    Sent as ``MULTILINESTRING(...)``, the only route geometry ROUTE_INTERSECTS accepts.
+    """
+
+    lines: Sequence[Sequence[Point]]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "lines", tuple(tuple(line) for line in self.lines))
+        if not self.lines:
+            raise ValueError("A route needs at least one line.")
+        # Compared as they are sent, as in the rings of a polygon.
+        if any(len({_coordinates(point) for point in line}) < 2 for line in self.lines):
+            raise ValueError("Every line of a route needs at least two different points.")
+
+    @classmethod
+    def of(cls, points: Sequence[Point]) -> Route:
+        """A route made of a single line through ``points``."""
+        return cls([points])
+
+    def to_wkt(self) -> str:
+        lines = (f"({', '.join(map(_coordinates, line))})" for line in self.lines)
+        return f"MULTILINESTRING({', '.join(lines)})"
+
+
 def _closed_ring(points: Sequence[Point]) -> tuple[Point, ...]:
     ring = tuple(points)
     # Compared as they are sent, so points that only differ past the 7th decimal count as one.

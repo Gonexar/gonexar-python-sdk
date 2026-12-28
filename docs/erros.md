@@ -14,8 +14,8 @@ Toda chamada à API que falha lança um `GonexarError`. Quando a falha veio da A
 
 Erros de programação não são `GonexarError`:
 
-- `ValueError` vem de um valor inválido: API key em branco, coordenada fora do intervalo, anel com menos de três pontos diferentes, requisição vazia ou `client_request_id` inválido.
-- `TypeError` vem de uma geometria que não é `Polygon` nem `MultiPolygon`.
+- `ValueError` vem de um valor inválido: API key em branco, coordenada fora do intervalo, anel com menos de três pontos diferentes, rota com menos de dois, distância fora da lista aceita, `AreaSelection` ou `SigefSelection` sem filtro, requisição vazia ou `client_request_id` inválido.
+- `TypeError` vem de uma geometria de outro tipo (por exemplo, um `Point` onde a análise pede um polígono), de uma seleção que não indica um recurso ou de um filtro passado como texto solto em vez de lista.
 - `RuntimeError` vem do SDK sem `initialize`.
 
 ```python

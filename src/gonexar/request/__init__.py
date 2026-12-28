@@ -4,15 +4,51 @@ from gonexar.request.analysis_request import (
     Operation,
     ResultConfiguration,
 )
-from gonexar.request.geometry import Geometry, MultiPolygon, Point, Polygon
-from gonexar.request.names import OperationNames, ResourceTypes
-from gonexar.request.operations import Operations
-from gonexar.request.selection import MultiResourceSelection, Selection
+from gonexar.request.geometry import (
+    Geometry,
+    MultiPolygon,
+    Point,
+    Polygon,
+    Route,
+)
+from gonexar.request.names import (
+    AreaClassifications,
+    AreaOwnerships,
+    EnrichmentNames,
+    MeasurementUnits,
+    OperationNames,
+    PrisonEstablishmentTypes,
+    PrisonTargetSexes,
+    ResourceTypes,
+)
+from gonexar.request.operations import (
+    DETECTION_DISTANCES_METERS,
+    Operations,
+)
+from gonexar.request.selection import (
+    AreaSelection,
+    ConservationUnitSelection,
+    EmbargoSelection,
+    IndigenousLandSelection,
+    MultiResourceSelection,
+    PrisonSelection,
+    Selection,
+    SigefSelection,
+)
 
 __all__ = [
+    "DETECTION_DISTANCES_METERS",
     "AnalysisRequest",
+    "AreaClassifications",
+    "AreaOwnerships",
+    "AreaSelection",
+    "ConservationUnitSelection",
+    "EmbargoSelection",
     "Enrichment",
+    "EnrichmentNames",
     "Geometry",
+    "IndigenousLandSelection",
+    "MeasurementUnits",
     "MultiPolygon",
     "MultiResourceSelection",
     "Operation",
@@ -20,7 +56,12 @@ __all__ = [
     "Operations",
     "Point",
     "Polygon",
+    "PrisonEstablishmentTypes",
+    "PrisonSelection",
+    "PrisonTargetSexes",
     "ResourceTypes",
     "ResultConfiguration",
+    "Route",
     "Selection",
+    "SigefSelection",
 ]
