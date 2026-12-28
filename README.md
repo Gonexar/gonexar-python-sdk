@@ -1,6 +1,8 @@
 # Gonexar Python SDK
 
-O SDK leva a análise geoespacial do Gonexar para aplicações Python. Nesta versão **beta**, ele traz uma análise: a `CAR_REGULATORY_ASSESSMENT`, que cruza o polígono de um imóvel rural com unidades de conservação, embargos do ICMBio e terras indígenas e devolve cada registro encontrado, com a área sobreposta em hectares e o percentual do imóvel.
+O SDK facilita a integração da sua aplicação Python com a API de análise geoespacial do Gonexar. Ele cuida da autenticação, monta as requisições, converte as respostas em objetos tipados e transforma cada falha em uma exceção própria.
+
+As análises da API chegam ao SDK aos poucos. Nesta versão **beta**, a primeira disponível é a `CAR_REGULATORY_ASSESSMENT`, que cruza o polígono de um imóvel rural com unidades de conservação, embargos do ICMBio e terras indígenas e devolve cada registro encontrado, com a área sobreposta em hectares e o percentual do imóvel.
 
 O SDK só fala com a API do Gonexar (`https://api.gonexar.com/v1/`) e nunca decide o que perguntar. A sua aplicação monta cada requisição e recebe cada resultado.
 
@@ -29,7 +31,7 @@ As análises são um **apoio à decisão**: mostram o que foi encontrado e não 
 pip install gonexar
 ```
 
-Enquanto o SDK for beta, uma versão `0.x` nova pode mudar a API pública. Fixe a versão no seu projeto, por exemplo `gonexar==0.1.0`.
+Enquanto o SDK for beta, uma versão `0.x` nova pode mudar a API pública. Fixe a versão no seu projeto, por exemplo `gonexar==0.1.1`.
 
 ## Início rápido
 

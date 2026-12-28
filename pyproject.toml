@@ -5,15 +5,15 @@ build-backend = "hatchling.build"
 [project]
 name = "gonexar"
 # Gravada pelo workflow Release prepare a partir do nome da branch release/X.Y.Z. Não edite à mão.
-version = "0.1.0"
-description = "SDK do Gonexar para Python: análise geoespacial de imóveis rurais (CAR)."
+version = "0.1.1"
+description = "SDK oficial do Gonexar para Python: integre a API de análise geoespacial à sua aplicação."
 # Página do PyPI: sem links para o repositório, que é privado.
 readme = "docs/pypi.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Gonexar" }]
-keywords = ["gonexar", "geospatial", "car", "cadastro ambiental rural", "compliance"]
+keywords = ["gonexar", "geospatial", "gis", "api", "sdk", "compliance"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
