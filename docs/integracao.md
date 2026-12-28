@@ -29,13 +29,13 @@ O SDK não repete chamadas nem guarda resultados. A referência completa está e
 
 ### 1. Instale o pacote
 
-O `gonexar` ainda não está no PyPI. Instale o arquivo `.whl` fornecido pelo Gonexar no ambiente virtual da sua aplicação:
+Instale o `gonexar` no ambiente virtual da sua aplicação:
 
 ```bash
-python -m pip install ./gonexar-0.1.0-py3-none-any.whl
+python -m pip install gonexar==0.1.0
 ```
 
-Guarde o arquivo no seu repositório interno de pacotes, para que o deploy instale sempre a mesma versão.
+Fixe a versão também no `requirements.txt` ou no `pyproject.toml`, para que o deploy instale sempre a mesma.
 
 ### 2. Defina a chave
 

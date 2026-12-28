@@ -21,6 +21,8 @@ O job `pypi` usa [Trusted Publishing](https://docs.pypi.org/trusted-publishers/)
 
 Uma versão publicada no PyPI nunca pode ser substituída, mesmo depois de apagada.
 
+A página do projeto no PyPI é o `docs/pypi.md`. Ela não aponta para o repositório, que é privado. O wheel e o sdist publicados são públicos e trazem o código-fonte do SDK.
+
 ## Versões
 
 O SDK segue o [Semantic Versioning](https://semver.org/lang/pt-BR/). Enquanto for beta, a versão é `0.x`: uma `MINOR` pode mudar a API pública, e o CHANGELOG traz o que mudar.
