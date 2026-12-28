@@ -4,7 +4,7 @@ O SDK facilita a integração da sua aplicação Python com a API do Gonexar. Es
 
 **A análise é um apoio à decisão.** Ela mostra os registros encontrados, mas não aprova nem reprova um imóvel. A decisão, e a responsabilidade por ela, é sempre do cliente.
 
-Este guia vale para a versão 0.1.0, que é beta: uma versão `0.x` nova pode mudar a API pública. Ela traz uma análise, a `CAR_REGULATORY_ASSESSMENT`.
+Este guia vale para a versão 0.1.1, que é beta: uma versão `0.x` nova pode mudar a API pública. Ela traz uma análise, a `CAR_REGULATORY_ASSESSMENT`.
 
 ## Antes de começar
 
@@ -32,7 +32,7 @@ O SDK não repete chamadas nem guarda resultados. A referência completa está e
 Instale o `gonexar` no ambiente virtual da sua aplicação:
 
 ```bash
-python -m pip install gonexar==0.1.0
+python -m pip install gonexar==0.1.1
 ```
 
 Fixe a versão também no `requirements.txt` ou no `pyproject.toml`, para que o deploy instale sempre a mesma.
