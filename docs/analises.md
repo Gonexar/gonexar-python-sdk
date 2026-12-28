@@ -6,7 +6,7 @@ Uma análise é uma chamada à API com uma ou mais operações. A API roda todas
 Gonexar.analyze(request: AnalysisRequest, client_request_id: str | None = None) -> AnalysisResult
 ```
 
-Em caso de falha, `analyze` lança um [`GonexarError`](erros.md). O `client_request_id` é opcional e serve para achar a chamada nos seus logs: de 1 a 128 caracteres ASCII, sem espaços.
+Se a chamada falha, `analyze` lança um [`GonexarError`](erros.md). O `client_request_id` é opcional e serve para achar a chamada nos seus logs: de 1 a 128 caracteres ASCII, sem espaços. Um valor fora disso lança `ValueError`, antes de qualquer chamada.
 
 ## `CAR_REGULATORY_ASSESSMENT`
 
@@ -63,10 +63,17 @@ Para um imóvel com áreas internas excluídas, use `Polygon(exterior, holes=[..
 Se o imóvel já está em GeoJSON, lembre que lá a longitude vem primeiro:
 
 ```python
-exterior, *holes = [
-    [Point(latitude=lat, longitude=lon) for lon, lat, *_ in ring] for ring in geojson["coordinates"]
-]
-imovel = Polygon(exterior, holes)
+def poligono(aneis):
+    exterior, *holes = [
+        [Point(latitude=lat, longitude=lon) for lon, lat, *_ in anel] for anel in aneis
+    ]
+    return Polygon(exterior, holes)
+
+
+if geojson["type"] == "MultiPolygon":
+    imovel = MultiPolygon([poligono(aneis) for aneis in geojson["coordinates"]])
+else:
+    imovel = poligono(geojson["coordinates"])
 ```
 
 ### 2. O que volta

@@ -69,7 +69,7 @@ Não some os percentuais: registros diferentes podem cobrir a mesma área do im�
 
 ## Erros
 
-Toda falha da análise é um `GonexarError`, com `error_code` e `http_status`:
+Toda chamada à API que falha lança um `GonexarError`, com `error_code` e `http_status`:
 
 | Exceção | Quando |
 |---|---|
@@ -80,6 +80,8 @@ Toda falha da análise é um `GonexarError`, com `error_code` e `http_status`:
 | `ServerError` | A API falhou |
 | `NetworkError` | Sem conexão, tempo esgotado ou falha de TLS |
 | `InterpretationError` | A resposta veio em formato inesperado |
+
+Um valor inválido no seu código, como uma coordenada fora do intervalo, lança `ValueError`, antes de qualquer chamada.
 
 ## O que ainda não está no beta
 

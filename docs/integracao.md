@@ -322,7 +322,7 @@ Reaproveite esse resultado enquanto a geometria não mudar e a sua política de 
 
 ## Tratar falhas
 
-Toda falha da análise é um `GonexarError`, com `message`, `error_code` e `http_status`. Só três tipos valem uma nova tentativa automática:
+Toda chamada à API que falha lança um `GonexarError`, com `message`, `error_code` e `http_status`. Só três tipos valem uma nova tentativa automática:
 
 | Exceção | Causa | Nova tentativa? | O que fazer |
 | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Erros
 
-Toda falha do SDK é um `GonexarError`. Quando a falha veio da API, `error_code` traz o código dela (`KEY-004`, `BUS-102`, `PLAN_NOT_ACTIVE`, `INVALID_GEOMETRY`...) e `http_status` traz o status HTTP.
+Toda chamada à API que falha lança um `GonexarError`. Quando a falha veio da API, `error_code` traz o código dela (`KEY-004`, `BUS-102`, `PLAN_NOT_ACTIVE`, `INVALID_GEOMETRY`...) e `http_status` traz o status HTTP.
 
 | Exceção | Quando | Repetir resolve? |
 |---|---|---|
