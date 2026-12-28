@@ -7,11 +7,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
 ### Added
 - Análises `LOCATION_INTERSECTS`, `LOCATION_PROXIMITY` e `ROUTE_INTERSECTS`: `Operations.location_intersects`, `Operations.location_proximity` e `Operations.route_intersects`, com um `Interpreter` para cada uma. O SDK confere antes do envio a geometria, a distância (`DETECTION_DISTANCES_METERS`) e o filtro obrigatório.
 - Geometria `Route`, com uma ou mais linhas.
 - Seleção do recurso consultado: `AreaSelection`, `PrisonSelection`, `ConservationUnitSelection`, `EmbargoSelection`, `IndigenousLandSelection` e `SigefSelection`, com constantes para os valores fixos do catálogo.
 - `Resource` ganha `resource_id`, `title`, `measurements` (os enrichments `AREA` e `PERIMETER`) e as visões `as_area()`, `as_prison()` e `as_sigef_parcel()`.
+- Exemplos completos de cada análise em `docs/analises.md`, com a requisição enviada e a resposta da API.
+
+### Changed
+- A página do PyPI lista as análises disponíveis e aponta para o repositório e a documentação no GitHub.
 
 ## [0.1.1] - 2026-12-27
 

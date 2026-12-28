@@ -2,18 +2,14 @@
 
 O SDK facilita a integração da sua aplicação Python com a API de análise geoespacial do Gonexar. Ele cuida da autenticação, monta as requisições, converte as respostas em objetos tipados e transforma cada falha em uma exceção própria.
 
-Esta versão **beta** traz quatro análises:
+Análises disponíveis nesta versão **beta**:
 
-| Análise | Pergunta que responde |
-|---|---|
-| `CAR_REGULATORY_ASSESSMENT` | Este imóvel rural toca unidades de conservação, embargos do ICMBio ou terras indígenas? Com a área sobreposta e o percentual do imóvel. |
-| `LOCATION_INTERSECTS` | Este ponto está dentro de algum registro, ou perto dele? |
-| `LOCATION_PROXIMITY` | Quais registros estão perto deste ponto, a que distância e de que lado? |
-| `ROUTE_INTERSECTS` | Quais registros esta rota cruza, ou de quais passa perto? |
+- [`CAR_REGULATORY_ASSESSMENT`](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/analises.md#car_regulatory_assessment)
+- [`LOCATION_INTERSECTS`](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/analises.md#location_intersects)
+- [`LOCATION_PROXIMITY`](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/analises.md#location_proximity)
+- [`ROUTE_INTERSECTS`](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/analises.md#route_intersects)
 
-As três últimas consultam áreas classificadas, presídios, unidades de conservação, embargos do ICMBio, terras indígenas ou parcelas do SIGEF.
-
-O SDK só fala com a API do Gonexar (`https://api.gonexar.com/v1/`) e nunca decide o que perguntar. A sua aplicação monta cada requisição e recebe cada resultado.
+O código-fonte e a documentação completa, com exemplos detalhados de cada análise, estão no [repositório do SDK no GitHub](https://github.com/Gonexar/gonexar-python-sdk).
 
 As análises são um **apoio à decisão**: mostram o que foi encontrado e não aprovam nem reprovam nada. A decisão é sempre do cliente.
 
@@ -67,6 +63,8 @@ if car is not None:
 ```
 
 ### Ponto e rota
+
+Este exemplo continua o anterior: usa os mesmos imports e a mesma inicialização.
 
 ```python
 from gonexar import AreaClassifications, AreaSelection, Route
@@ -129,10 +127,18 @@ Toda chamada à API que falha lança um `GonexarError`, com `error_code` e `http
 
 Um valor inválido no seu código, como uma coordenada fora do intervalo, lança `ValueError`, antes de qualquer chamada.
 
+## Documentação
+
+- [Integração](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/integracao.md): da instalação à produção, com FastAPI, Celery e GeoJSON
+- [Análises](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/analises.md): exemplos detalhados de cada análise
+- [Configuração](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/configuracao.md): a API key, o tempo das chamadas e os logs
+- [Erros](https://github.com/Gonexar/gonexar-python-sdk/blob/master/docs/erros.md): cada exceção e como tratar
+- [CHANGELOG](https://github.com/Gonexar/gonexar-python-sdk/blob/master/CHANGELOG.md): o que mudou em cada versão
+
 ## O que ainda não está no beta
 
 - O monitoramento e os eventos de entrada e saída.
 
 ## Licença
 
-Apache License 2.0. Mais sobre o Gonexar em [gonexar.com](https://www.gonexar.com).
+[Apache License 2.0](https://github.com/Gonexar/gonexar-python-sdk/blob/master/LICENSE). Mais sobre o Gonexar em [gonexar.com](https://www.gonexar.com).

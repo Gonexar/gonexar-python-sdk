@@ -8,6 +8,15 @@ Gonexar.analyze(request: AnalysisRequest, client_request_id: str | None = None) 
 
 Se a chamada falha, `analyze` lança um [`GonexarError`](erros.md). O `client_request_id` é opcional e serve para achar a chamada nos seus logs: de 1 a 128 caracteres ASCII, sem espaços. Um valor fora disso lança `ValueError`, antes de qualquer chamada.
 
+| Análise | Pergunta que responde |
+|---|---|
+| [`CAR_REGULATORY_ASSESSMENT`](#car_regulatory_assessment) | Este imóvel tem incidência ou restrição territorial? |
+| [`LOCATION_INTERSECTS`](#location_intersects) | Este ponto está dentro de algum registro? |
+| [`LOCATION_PROXIMITY`](#location_proximity) | O que está perto deste ponto? |
+| [`ROUTE_INTERSECTS`](#route_intersects) | Este trajeto passa por onde? |
+
+O exemplo de cada análise é um programa completo: defina a variável de ambiente `GONEXAR_API_KEY`, junte o trecho que monta a requisição (etapa 1) com o que lê o resultado (etapa 3) e rode. Em uma aplicação, chame `Gonexar.initialize` uma vez só, quando ela inicia. Cada execução chama a API e conta no contrato da chave.
+
 ## `CAR_REGULATORY_ASSESSMENT`
 
 ### O que é?
@@ -29,6 +38,21 @@ Use na triagem de imóveis em análises de crédito, na verificação de embargo
 As coordenadas estão em graus WGS 84. O SDK fecha sozinho um anel cujo último ponto não repete o primeiro.
 
 ```python
+import os
+
+from gonexar import (
+    AnalysisRequest,
+    Gonexar,
+    GonexarConfig,
+    Interpreters,
+    OperationNames,
+    Operations,
+    Point,
+    Polygon,
+)
+
+Gonexar.initialize(GonexarConfig(api_key=os.environ["GONEXAR_API_KEY"]))
+
 imovel = Polygon(
     [
         Point(latitude=-23.55, longitude=-46.64),
@@ -155,6 +179,14 @@ Cada operação consulta um recurso. Para consultar mais de um, envie uma opera�
 | `SigefSelection` | `SIGEF` | `naturezas`, `situacoes`, `statuses`, `tipos_envio`. **Pelo menos um é obrigatório.** |
 
 ```python
+from gonexar import (
+    AreaClassifications,
+    AreaOwnerships,
+    AreaSelection,
+    ConservationUnitSelection,
+    SigefSelection,
+)
+
 AreaSelection(
     classifications=[AreaClassifications.MILITARY, AreaClassifications.CRITICAL_INFRASTRUCTURE],
     ownerships=[AreaOwnerships.FEDERAL_GOVERNMENT],
@@ -186,23 +218,100 @@ As três análises devolvem `matches`, e cada match tem as medidas da análise e
 
 As visões tipadas são `as_area()`, `as_prison()`, `as_conservation_unit()`, `as_embargo()`, `as_indigenous_land()` e `as_sigef_parcel()`. Cada uma devolve `None` quando o registro é de outro recurso. Um campo que não está na visão, como `grupo` de uma unidade de conservação, está em `fields`.
 
-Nos exemplos abaixo há duas áreas militares: o Quartel Central, onde o ponto está, e o Depósito Militar Norte, cerca de 377 m ao norte do ponto.
+Nos exemplos das três análises há duas áreas militares fictícias: o Quartel Central, onde o ponto está, e o Depósito Militar Norte, cerca de 377 m ao norte do ponto.
+
+## `LOCATION_INTERSECTS`
+
+### O que é?
+
+Responde à pergunta **"este ponto está dentro?"**. Use para saber em que áreas, terras indígenas ou unidades de conservação um endereço, um equipamento ou uma ocorrência está.
+
+### 1. Monte e envie a requisição
 
 ```python
-militares = AreaSelection(classifications=[AreaClassifications.MILITARY])
+import os
+
+from gonexar import (
+    AnalysisRequest,
+    AreaClassifications,
+    AreaSelection,
+    Gonexar,
+    GonexarConfig,
+    Interpreters,
+    OperationNames,
+    Operations,
+    Point,
+)
+
+Gonexar.initialize(GonexarConfig(api_key=os.environ["GONEXAR_API_KEY"]))
+
 ponto = Point(latitude=-23.5489, longitude=-46.6388)
-```
+militares = AreaSelection(classifications=[AreaClassifications.MILITARY])
 
-### `LOCATION_INTERSECTS`
-
-Responde à pergunta **"este ponto está dentro?"**.
-
-```python
 request = AnalysisRequest(
     Operations.location_intersects(ponto, radius_detection=400, selection=militares)
 )
 result = Gonexar.analyze(request)
+```
 
+O SDK envia à API:
+
+```json
+{
+  "operations": [
+    {
+      "name": "LOCATION_INTERSECTS",
+      "input": {
+        "geometry": "POINT(-46.6388 -23.5489)",
+        "radiusDetection": 400
+      },
+      "selection": { "resource": "AREA", "classifications": ["MILITARY"] }
+    }
+  ]
+}
+```
+
+### 2. O que volta
+
+A API responde (alguns campos dos registros foram omitidos):
+
+```json
+{
+  "results": [
+    {
+      "operation": "LOCATION_INTERSECTS",
+      "value": {
+        "matches": [
+          {
+            "analysis": { "relation": "INTERSECTING" },
+            "entity": {
+              "resourceId": "3f6a9c1e-2b4d-4e8f-9a7c-5d1e0b2f4a68",
+              "title": "Quartel Central",
+              "classification": "MILITARY",
+              "ownership": "FEDERAL_GOVERNMENT"
+            }
+          },
+          {
+            "analysis": { "relation": "WITHIN_RADIUS" },
+            "entity": {
+              "resourceId": "8b1d4f72-6c3e-4a95-b0d7-2e9f5a1c7b34",
+              "title": "Depósito Militar Norte",
+              "classification": "MILITARY",
+              "ownership": "FEDERAL_GOVERNMENT"
+            }
+          }
+        ],
+        "matchCount": 2
+      },
+      "enrichments": {}
+    }
+  ]
+}
+```
+
+### 3. Leia o resultado tipado
+
+```python
 operacao = result.result_of(OperationNames.LOCATION_INTERSECTS)
 if operacao is not None:
     for match in operacao.interpret(Interpreters.LOCATION_INTERSECTS).matches:
@@ -213,20 +322,105 @@ if operacao is not None:
 
 `relation` é `INTERSECTING` quando o ponto está dentro do registro e `WITHIN_RADIUS` quando só o raio o alcança. O raio decide quem aparece na resposta, não se o ponto está dentro. Para saber a distância, use `LOCATION_PROXIMITY`.
 
-### `LOCATION_PROXIMITY`
+## `LOCATION_PROXIMITY`
 
-Responde à pergunta **"o que está perto deste ponto?"**.
+### O que é?
+
+Responde à pergunta **"o que está perto deste ponto?"**. Use para conhecer o entorno de um local, com a distância até cada registro.
+
+### 1. Monte e envie a requisição
 
 ```python
+import os
+
+from gonexar import (
+    AnalysisRequest,
+    AreaClassifications,
+    AreaSelection,
+    Gonexar,
+    GonexarConfig,
+    Interpreters,
+    OperationNames,
+    Operations,
+    Point,
+)
+
+Gonexar.initialize(GonexarConfig(api_key=os.environ["GONEXAR_API_KEY"]))
+
+ponto = Point(latitude=-23.5489, longitude=-46.6388)
+militares = AreaSelection(classifications=[AreaClassifications.MILITARY])
+
 request = AnalysisRequest(Operations.location_proximity(ponto, threshold=500, selection=militares))
 result = Gonexar.analyze(request)
+```
 
+O SDK envia à API:
+
+```json
+{
+  "operations": [
+    {
+      "name": "LOCATION_PROXIMITY",
+      "input": {
+        "geometry": "POINT(-46.6388 -23.5489)",
+        "threshold": 500
+      },
+      "selection": { "resource": "AREA", "classifications": ["MILITARY"] }
+    }
+  ]
+}
+```
+
+### 2. O que volta
+
+A API responde (alguns campos dos registros foram omitidos):
+
+```json
+{
+  "results": [
+    {
+      "operation": "LOCATION_PROXIMITY",
+      "value": {
+        "matches": [
+          {
+            "analysis": { "distanceMeters": 0.0, "side": "NORTHEAST" },
+            "entity": {
+              "resourceId": "3f6a9c1e-2b4d-4e8f-9a7c-5d1e0b2f4a68",
+              "title": "Quartel Central",
+              "classification": "MILITARY",
+              "ownership": "FEDERAL_GOVERNMENT"
+            }
+          },
+          {
+            "analysis": { "distanceMeters": 376.6, "side": "SOUTH" },
+            "entity": {
+              "resourceId": "8b1d4f72-6c3e-4a95-b0d7-2e9f5a1c7b34",
+              "title": "Depósito Militar Norte",
+              "classification": "MILITARY",
+              "ownership": "FEDERAL_GOVERNMENT"
+            }
+          }
+        ],
+        "matchCount": 2
+      },
+      "enrichments": {}
+    }
+  ]
+}
+```
+
+### 3. Leia o resultado tipado
+
+A lista não vem ordenada por distância. O exemplo ordena do mais perto para o mais longe:
+
+```python
 operacao = result.result_of(OperationNames.LOCATION_PROXIMITY)
 if operacao is not None:
-    for match in operacao.interpret(Interpreters.LOCATION_PROXIMITY).matches:
-        print(match.resource.title, match.distance_meters, match.side)
-# Quartel Central 0.0 NORTHEAST
-# Depósito Militar Norte 376.6 SOUTH
+    matches = operacao.interpret(Interpreters.LOCATION_PROXIMITY).matches
+    for match in sorted(matches, key=lambda match: match.distance_meters):
+        print(f"{match.resource.title}: {match.distance_meters} m, lado {match.side}")
+# Quartel Central: 0.0 m, lado NORTHEAST
+# Depósito Militar Norte: 376.6 m, lado SOUTH
 ```
 
 | Campo do match | O que é |
@@ -234,21 +428,119 @@ if operacao is not None:
 | `distance_meters` | A distância mínima até o registro. É `0.0` quando o ponto está dentro dele. |
 | `side` | Onde o ponto está, visto do centro do registro, em oito rumos (`NORTH`, `NORTHEAST`... `NORTHWEST`). Vem `None` quando o ponto está exatamente no centro. |
 
-A lista não vem ordenada por distância.
+## `ROUTE_INTERSECTS`
 
-### `ROUTE_INTERSECTS`
+### O que é?
 
-Responde à pergunta **"este trajeto passa por onde?"**. A rota é uma `Route`: `Route.of(pontos)` para uma linha só ou `Route([linha1, linha2])` para várias.
+Responde à pergunta **"este trajeto passa por onde?"**. Use para saber que registros uma rota planejada ou já percorrida cruza, e quanto dela está dentro de cada um.
+
+### 1. Monte e envie a requisição
+
+A rota é uma `Route`: `Route.of(pontos)` para uma linha só ou `Route([linha1, linha2])` para várias.
 
 ```python
+import os
+
+from gonexar import (
+    AnalysisRequest,
+    AreaClassifications,
+    AreaSelection,
+    Gonexar,
+    GonexarConfig,
+    Interpreters,
+    OperationNames,
+    Operations,
+    Point,
+    Route,
+)
+
+Gonexar.initialize(GonexarConfig(api_key=os.environ["GONEXAR_API_KEY"]))
+
 rota = Route.of(
     [Point(latitude=-23.549, longitude=-46.642), Point(latitude=-23.549, longitude=-46.636)]
 )
+militares = AreaSelection(classifications=[AreaClassifications.MILITARY])
+
 request = AnalysisRequest(
     Operations.route_intersects(rota, radius_detection=400, selection=militares)
 )
 result = Gonexar.analyze(request)
+```
 
+O SDK envia à API:
+
+```json
+{
+  "operations": [
+    {
+      "name": "ROUTE_INTERSECTS",
+      "input": {
+        "geometry": "MULTILINESTRING((-46.642 -23.549, -46.636 -23.549))",
+        "radiusDetection": 400
+      },
+      "selection": { "resource": "AREA", "classifications": ["MILITARY"] }
+    }
+  ]
+}
+```
+
+### 2. O que volta
+
+A API responde (alguns campos dos registros foram omitidos):
+
+```json
+{
+  "results": [
+    {
+      "operation": "ROUTE_INTERSECTS",
+      "value": {
+        "matches": [
+          {
+            "analysis": {
+              "intersected": true,
+              "distanceMeters": 0.0,
+              "closestPointWkt": "POINT(-46.6405 -23.549)",
+              "intersectionGeometryWkt": "LINESTRING(-46.6405 -23.549, -46.6375 -23.549)",
+              "intersectionLengthMeters": 306.3,
+              "routeLengthMeters": 612.6,
+              "percentRouteInside": 50.0,
+              "bearingAtClosestPoint": 90.0
+            },
+            "entity": {
+              "resourceId": "3f6a9c1e-2b4d-4e8f-9a7c-5d1e0b2f4a68",
+              "title": "Quartel Central",
+              "classification": "MILITARY",
+              "ownership": "FEDERAL_GOVERNMENT"
+            }
+          },
+          {
+            "analysis": {
+              "intersected": false,
+              "distanceMeters": 387.6,
+              "intersectionLengthMeters": 0.0,
+              "routeLengthMeters": 612.6,
+              "percentRouteInside": 0.0,
+              "bearingAtClosestPoint": 90.0
+            },
+            "entity": {
+              "resourceId": "8b1d4f72-6c3e-4a95-b0d7-2e9f5a1c7b34",
+              "title": "Depósito Militar Norte",
+              "classification": "MILITARY",
+              "ownership": "FEDERAL_GOVERNMENT"
+            }
+          }
+        ],
+        "matchCount": 2
+      },
+      "enrichments": {}
+    }
+  ]
+}
+```
+
+### 3. Leia o resultado tipado
+
+```python
 operacao = result.result_of(OperationNames.ROUTE_INTERSECTS)
 if operacao is not None:
     for match in operacao.interpret(Interpreters.ROUTE_INTERSECTS).matches:
@@ -272,6 +564,58 @@ if operacao is not None:
 | `bearing_at_closest_point` | A direção da rota no ponto mais próximo, em graus a partir do norte (90 é leste). |
 
 A análise avalia o trajeto informado. Ela não sugere desvio nem decide se a rota pode ser feita.
+
+## Mais exemplos
+
+Os trechos desta seção continuam o exemplo da `LOCATION_INTERSECTS`: usam os mesmos imports e o mesmo `ponto`.
+
+### Vários recursos em uma requisição
+
+Envie uma operação para cada recurso. Os resultados voltam na ordem enviada. `result_of` devolve só a primeira operação com aquele nome, então percorra `results`:
+
+```python
+from gonexar import ConservationUnitSelection, EmbargoSelection, IndigenousLandSelection
+
+selecoes = [ConservationUnitSelection(), EmbargoSelection(), IndigenousLandSelection()]
+result = Gonexar.analyze(
+    AnalysisRequest(*(Operations.location_intersects(ponto, 500, selecao) for selecao in selecoes))
+)
+
+for operacao in result.results:
+    for match in operacao.interpret(Interpreters.LOCATION_INTERSECTS).matches:
+        if unidade := match.resource.as_conservation_unit():
+            print(f"Unidade de conservação {unidade.nome_uc}")
+        elif embargo := match.resource.as_embargo():
+            print(f"Embargo {embargo.numero_emb}, de {embargo.data}")
+        elif terra := match.resource.as_indigenous_land():
+            print(f"Terra indígena {terra.terrai_nom}")
+```
+
+### Geometria e medidas de cada registro
+
+```python
+from gonexar import Enrichment, EnrichmentNames, MeasurementUnits, ResultConfiguration
+
+result = Gonexar.analyze(
+    AnalysisRequest(
+        Operations.location_intersects(
+            ponto,
+            radius_detection=400,
+            selection=militares,
+            configuration=ResultConfiguration(include_geometry=True),
+            enrichments=[Enrichment(EnrichmentNames.AREA, MeasurementUnits.SQUARE_KILOMETER)],
+        )
+    )
+)
+
+operacao = result.result_of(OperationNames.LOCATION_INTERSECTS)
+if operacao is not None:
+    for match in operacao.interpret(Interpreters.LOCATION_INTERSECTS).matches:
+        poligono = match.resource.fields.get("polygon")  # GeoJSON
+        area = match.resource.measurements.get(EnrichmentNames.AREA)
+        if area is not None:
+            print(f"{match.resource.title}: {area.value} {area.unit}")
+```
 
 ## O resultado bruto
 
