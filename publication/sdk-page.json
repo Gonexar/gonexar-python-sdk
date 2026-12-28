@@ -35,6 +35,111 @@
         "pt-BR": "Uma operação CAR_REGULATORY_ASSESSMENT para AnalysisRequest.",
         "en": "A CAR_REGULATORY_ASSESSMENT operation for AnalysisRequest."
       }
+    },
+    "location_intersects": {
+      "id": "gonexar.python.operation.location.intersects",
+      "name": "LOCATION_INTERSECTS",
+      "category": "CORE",
+      "description": {
+        "pt-BR": "Identifica registros selecionados que contêm um ponto geográfico ou estão dentro de um raio de detecção a partir dele.",
+        "en": "Identifies selected records that contain a geographic point or lie within a detection radius of it."
+      },
+      "parameters": {
+        "location": {
+          "pt-BR": "Ponto analisado, enviado como a geometria da operação.",
+          "en": "Point analyzed, sent as the operation geometry."
+        },
+        "radius_detection": {
+          "pt-BR": "Raio de detecção em metros: de 50 a 500, em incrementos de 50. Outros valores lançam ValueError.",
+          "en": "Detection radius in meters: 50 to 500, in steps of 50. Other values raise ValueError."
+        },
+        "selection": {
+          "pt-BR": "Registros incluídos na análise.",
+          "en": "Records included in the analysis."
+        },
+        "configuration": {
+          "pt-BR": "Define o que o resultado inclui; None mantém os padrões da API.",
+          "en": "Controls what the result includes; None keeps the API defaults."
+        },
+        "enrichments": {
+          "pt-BR": "Informações adicionais solicitadas para cada correspondência.",
+          "en": "Additional information requested for each match."
+        }
+      },
+      "returns": {
+        "pt-BR": "Uma operação LOCATION_INTERSECTS para AnalysisRequest.",
+        "en": "A LOCATION_INTERSECTS operation for AnalysisRequest."
+      }
+    },
+    "location_proximity": {
+      "id": "gonexar.python.operation.location.proximity",
+      "name": "LOCATION_PROXIMITY",
+      "category": "CORE",
+      "description": {
+        "pt-BR": "Identifica registros selecionados dentro de uma distância especificada de um ponto geográfico, incluindo a distância e o lado de cada registro.",
+        "en": "Identifies selected records within a specified distance of a geographic point, with the distance and side of each one."
+      },
+      "parameters": {
+        "location": {
+          "pt-BR": "Ponto analisado, enviado como a geometria da operação.",
+          "en": "Point analyzed, sent as the operation geometry."
+        },
+        "threshold": {
+          "pt-BR": "Distância máxima em metros: de 50 a 500, em incrementos de 50. Outros valores lançam ValueError.",
+          "en": "Maximum distance in meters: 50 to 500, in steps of 50. Other values raise ValueError."
+        },
+        "selection": {
+          "pt-BR": "Registros incluídos na análise.",
+          "en": "Records included in the analysis."
+        },
+        "configuration": {
+          "pt-BR": "Define o que o resultado inclui; None mantém os padrões da API.",
+          "en": "Controls what the result includes; None keeps the API defaults."
+        },
+        "enrichments": {
+          "pt-BR": "Informações adicionais solicitadas para cada correspondência.",
+          "en": "Additional information requested for each match."
+        }
+      },
+      "returns": {
+        "pt-BR": "Uma operação LOCATION_PROXIMITY para AnalysisRequest.",
+        "en": "A LOCATION_PROXIMITY operation for AnalysisRequest."
+      }
+    },
+    "route_intersects": {
+      "id": "gonexar.python.operation.route.intersects",
+      "name": "ROUTE_INTERSECTS",
+      "category": "ROUTING",
+      "description": {
+        "pt-BR": "Identifica registros selecionados que uma rota atravessa ou dos quais passa dentro de um raio de detecção.",
+        "en": "Identifies selected records that a route crosses or passes within a detection radius of."
+      },
+      "parameters": {
+        "route": {
+          "pt-BR": "Rota analisada, enviada como a geometria da operação.",
+          "en": "Route analyzed, sent as the operation geometry."
+        },
+        "radius_detection": {
+          "pt-BR": "Raio de detecção em metros: de 50 a 500, em incrementos de 50. Outros valores lançam ValueError.",
+          "en": "Detection radius in meters: 50 to 500, in steps of 50. Other values raise ValueError."
+        },
+        "selection": {
+          "pt-BR": "Registros incluídos na análise.",
+          "en": "Records included in the analysis."
+        },
+        "configuration": {
+          "pt-BR": "Define o que o resultado inclui; None mantém os padrões da API.",
+          "en": "Controls what the result includes; None keeps the API defaults."
+        },
+        "enrichments": {
+          "pt-BR": "Informações adicionais solicitadas para cada correspondência.",
+          "en": "Additional information requested for each match."
+        }
+      },
+      "returns": {
+        "pt-BR": "Uma operação ROUTE_INTERSECTS para AnalysisRequest.",
+        "en": "A ROUTE_INTERSECTS operation for AnalysisRequest."
+      }
     }
   },
   "localization": {
@@ -62,6 +167,7 @@
         "capabilitiesDescription": "As operações que este SDK expõe, lidas do manifesto de capacidades. Abra uma linha para ver a assinatura, os parâmetros e o retorno.",
         "all": "Todas",
         "core": "Core",
+        "routing": "Rotas",
         "operation": "Operação",
         "category": "Categoria",
         "parameters": "Parâmetros",
@@ -126,6 +232,7 @@
         "capabilitiesDescription": "Operations exposed by this SDK, read from the capabilities manifest. Expand a row to view its signature, parameters, and return type.",
         "all": "All",
         "core": "Core",
+        "routing": "Routing",
         "operation": "Operation",
         "category": "Category",
         "parameters": "Parameters",

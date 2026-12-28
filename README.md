@@ -2,7 +2,16 @@
 
 O SDK facilita a integração da sua aplicação Python com a API de análise geoespacial do Gonexar. Ele cuida da autenticação, monta as requisições, converte as respostas em objetos tipados e transforma cada falha em uma exceção própria.
 
-As análises da API chegam ao SDK aos poucos. Nesta versão **beta**, a primeira disponível é a `CAR_REGULATORY_ASSESSMENT`, que cruza o polígono de um imóvel rural com unidades de conservação, embargos do ICMBio e terras indígenas e devolve cada registro encontrado, com a área sobreposta em hectares e o percentual do imóvel.
+Esta versão **beta** traz quatro análises:
+
+| Análise | Pergunta que responde |
+|---|---|
+| `CAR_REGULATORY_ASSESSMENT` | Este imóvel rural toca unidades de conservação, embargos do ICMBio ou terras indígenas? Com a área sobreposta e o percentual do imóvel. |
+| `LOCATION_INTERSECTS` | Este ponto está dentro de algum registro, ou perto dele? |
+| `LOCATION_PROXIMITY` | Quais registros estão perto deste ponto, a que distância e de que lado? |
+| `ROUTE_INTERSECTS` | Quais registros esta rota cruza, ou de quais passa perto? |
+
+As três últimas consultam áreas classificadas, presídios, unidades de conservação, embargos do ICMBio, terras indígenas ou parcelas do SIGEF.
 
 O SDK só fala com a API do Gonexar (`https://api.gonexar.com/v1/`) e nunca decide o que perguntar. A sua aplicação monta cada requisição e recebe cada resultado.
 
@@ -71,7 +80,6 @@ if car is not None:
 
 ## O que ainda não está no beta
 
-- As análises sobre o recurso `AREA` (`LOCATION_INTERSECTS`, `LOCATION_PROXIMITY` e `ROUTE_INTERSECTS`).
 - O monitoramento e os eventos de entrada e saída.
 
 ## Princípios
@@ -79,7 +87,7 @@ if car is not None:
 São os mesmos do SDK Android:
 
 - **Declarativo.** Você descreve a requisição. O SDK executa e devolve o resultado bruto, que você lê com um `Interpreter`.
-- **Os nomes são os da API.** Operações e recursos são strings, com constantes de conveniência (`OperationNames`, `ResourceTypes`). Um valor novo do catálogo pode ser usado antes de o SDK listá-lo.
+- **Os nomes são os da API.** Operações e recursos são strings, com constantes de conveniência (`OperationNames`, `ResourceTypes`, `AreaClassifications`...). Um valor novo do catálogo pode ser usado antes de o SDK listá-lo.
 - **Nada é decidido por você.** O SDK não repete chamadas nem guarda resultados.
 
 ## Desenvolvimento

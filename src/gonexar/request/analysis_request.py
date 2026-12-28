@@ -81,7 +81,9 @@ class ResultConfiguration:
 class Enrichment:
     """A measurement the API adds to each match, in the operations that support it.
 
-    CAR_REGULATORY_ASSESSMENT supports none. A ``unit`` of None uses the API's default.
+    ``name`` is one of :class:`~gonexar.request.EnrichmentNames` and ``unit`` one of
+    :class:`~gonexar.request.MeasurementUnits`. A ``unit`` of None uses the
+    API's default. CAR_REGULATORY_ASSESSMENT supports no enrichment.
     """
 
     name: str

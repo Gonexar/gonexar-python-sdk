@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from gonexar import MultiPolygon, Point, Polygon
+from gonexar import MultiPolygon, Point, Polygon, Route
 from tests.car_fixtures import PROPERTY, PROPERTY_RINGS
 
 
@@ -63,3 +63,19 @@ def test_geometry_does_not_follow_changes_to_the_list_given() -> None:
     polygon = Polygon(points)
     points.clear()
     assert polygon == PROPERTY
+
+
+def test_route() -> None:
+    line = [Point(0, 1), Point(2, 3)]
+    assert Route.of(line).to_wkt() == "MULTILINESTRING((1 0, 3 2))"
+    route = Route([line, [Point(4, 5), Point(6, 7)]])
+    line.clear()
+    assert route.to_wkt() == "MULTILINESTRING((1 0, 3 2), (5 4, 7 6))"
+
+
+def test_route_without_a_real_line_is_refused() -> None:
+    with pytest.raises(ValueError, match="at least one line"):
+        Route([])
+    for points in ([], [Point(0, 0)], [Point(0, 0), Point(0, 0.00000001)]):
+        with pytest.raises(ValueError, match="two different points"):
+            Route.of(points)

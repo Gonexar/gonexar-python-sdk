@@ -131,6 +131,148 @@ Cada visão devolve `None` quando o registro é de outra base. Os nomes dos camp
 
 Os percentuais de registros diferentes podem se sobrepor entre si. Por isso, a soma deles não é a parte do imóvel com restrição.
 
+## Análises de ponto e de rota
+
+| Builder | Pergunta | Distância |
+|---|---|---|
+| `Operations.location_intersects(location, radius_detection, selection)` | Quais registros contêm o ponto ou estão a até `radius_detection` metros dele | 50 a 500 m, de 50 em 50 |
+| `Operations.location_proximity(location, threshold, selection)` | Quais registros estão a até `threshold` metros do ponto, a que distância e de que lado | 50 a 500 m, de 50 em 50 |
+| `Operations.route_intersects(route, radius_detection, selection)` | Quais registros a rota cruza ou dos quais passa a até `radius_detection` metros | 50 a 500 m, de 50 em 50 |
+
+As distâncias aceitas estão em `DETECTION_DISTANCES_METERS`. Qualquer outra lança `ValueError`, antes de qualquer chamada. O plano da chave pode limitar mais; nesse caso, a API responde com `PlanRestrictionError`.
+
+### Seleção: qual recurso consultar
+
+Cada operação consulta um recurso. Para consultar mais de um, envie uma operação para cada na mesma requisição.
+
+| Seleção | Recurso | Filtros |
+|---|---|---|
+| `AreaSelection` | `AREA` | `classifications`, `ownerships`. **Pelo menos um é obrigatório.** |
+| `PrisonSelection` | `PRISON` | `establishment_types`, `target_sexes` |
+| `ConservationUnitSelection` | `CONSERVATION_UNITY_BR` | `ufs`, `esferas`, `grupos`, `categorias` |
+| `EmbargoSelection` | `EMBARGOS_ICMBIO` | `ufs`, `anos`, `tipos_infracao`, `origens` |
+| `IndigenousLandSelection` | `INDIGENOUS_LANDS_BR` | `ufs`, `etnias`, `fases`, `modalidades` |
+| `SigefSelection` | `SIGEF` | `naturezas`, `situacoes`, `statuses`, `tipos_envio`. **Pelo menos um é obrigatório.** |
+
+```python
+AreaSelection(
+    classifications=[AreaClassifications.MILITARY, AreaClassifications.CRITICAL_INFRASTRUCTURE],
+    ownerships=[AreaOwnerships.FEDERAL_GOVERNMENT],
+)
+ConservationUnitSelection(grupos=["Proteção Integral"])
+SigefSelection(naturezas=["PARTICULAR"])
+```
+
+Dentro de um filtro, basta o registro ter um dos valores. Entre filtros diferentes, ele precisa atender a todos.
+
+Áreas e presídios têm valores fixos, com constantes em `AreaClassifications`, `AreaOwnerships`, `PrisonEstablishmentTypes` e `PrisonTargetSexes`. Nos outros recursos, os valores são os textos da fonte oficial, comparados por inteiro: `ufs=["AM"]` não encontra uma terra que também está em outro estado.
+
+### Opções
+
+- `configuration=ResultConfiguration(include_geometry=True, include_metadata=True)` traz o polígono (GeoJSON) e os metadados de cada registro. Peça só o que for usar, porque eles aumentam a resposta.
+- `enrichments=[Enrichment(EnrichmentNames.AREA, MeasurementUnits.SQUARE_KILOMETER)]` calcula uma medida de cada registro, que chega em `resource.measurements`. `AREA` usa unidades quadradas e `PERIMETER`, lineares.
+
+### O registro encontrado
+
+As três análises devolvem `matches`, e cada match tem as medidas da análise e um `resource`:
+
+| Campo | O que é |
+|---|---|
+| `type` | O recurso (`ResourceTypes`). A API não o informa nestas análises, então o SDK o reconhece pelos campos do registro. Vem `UNKNOWN` quando o recurso é novo para o SDK. |
+| `resource_id` | A identidade do registro. |
+| `title` | O nome do registro. |
+| `fields` | Todos os campos, como a API enviou, inclusive `polygon` e `metadata` quando pedidos. |
+| `measurements` | Os enrichments calculados, por nome: `Measurement(value, unit)`. |
+
+As visões tipadas são `as_area()`, `as_prison()`, `as_conservation_unit()`, `as_embargo()`, `as_indigenous_land()` e `as_sigef_parcel()`. Cada uma devolve `None` quando o registro é de outro recurso. Um campo que não está na visão, como `grupo` de uma unidade de conservação, está em `fields`.
+
+Nos exemplos abaixo há duas áreas militares: o Quartel Central, onde o ponto está, e o Depósito Militar Norte, cerca de 377 m ao norte do ponto.
+
+```python
+militares = AreaSelection(classifications=[AreaClassifications.MILITARY])
+ponto = Point(latitude=-23.5489, longitude=-46.6388)
+```
+
+### `LOCATION_INTERSECTS`
+
+Responde à pergunta **"este ponto está dentro?"**.
+
+```python
+request = AnalysisRequest(
+    Operations.location_intersects(ponto, radius_detection=400, selection=militares)
+)
+result = Gonexar.analyze(request)
+
+operacao = result.result_of(OperationNames.LOCATION_INTERSECTS)
+if operacao is not None:
+    for match in operacao.interpret(Interpreters.LOCATION_INTERSECTS).matches:
+        print(f"{match.resource.title}: {'dentro' if match.is_inside else 'perto'}")
+# Quartel Central: dentro
+# Depósito Militar Norte: perto
+```
+
+`relation` é `INTERSECTING` quando o ponto está dentro do registro e `WITHIN_RADIUS` quando só o raio o alcança. O raio decide quem aparece na resposta, não se o ponto está dentro. Para saber a distância, use `LOCATION_PROXIMITY`.
+
+### `LOCATION_PROXIMITY`
+
+Responde à pergunta **"o que está perto deste ponto?"**.
+
+```python
+request = AnalysisRequest(Operations.location_proximity(ponto, threshold=500, selection=militares))
+result = Gonexar.analyze(request)
+
+operacao = result.result_of(OperationNames.LOCATION_PROXIMITY)
+if operacao is not None:
+    for match in operacao.interpret(Interpreters.LOCATION_PROXIMITY).matches:
+        print(match.resource.title, match.distance_meters, match.side)
+# Quartel Central 0.0 NORTHEAST
+# Depósito Militar Norte 376.6 SOUTH
+```
+
+| Campo do match | O que é |
+|---|---|
+| `distance_meters` | A distância mínima até o registro. É `0.0` quando o ponto está dentro dele. |
+| `side` | Onde o ponto está, visto do centro do registro, em oito rumos (`NORTH`, `NORTHEAST`... `NORTHWEST`). Vem `None` quando o ponto está exatamente no centro. |
+
+A lista não vem ordenada por distância.
+
+### `ROUTE_INTERSECTS`
+
+Responde à pergunta **"este trajeto passa por onde?"**. A rota é uma `Route`: `Route.of(pontos)` para uma linha só ou `Route([linha1, linha2])` para várias.
+
+```python
+rota = Route.of(
+    [Point(latitude=-23.549, longitude=-46.642), Point(latitude=-23.549, longitude=-46.636)]
+)
+request = AnalysisRequest(
+    Operations.route_intersects(rota, radius_detection=400, selection=militares)
+)
+result = Gonexar.analyze(request)
+
+operacao = result.result_of(OperationNames.ROUTE_INTERSECTS)
+if operacao is not None:
+    for match in operacao.interpret(Interpreters.ROUTE_INTERSECTS).matches:
+        if match.intersected:
+            print(f"{match.resource.title}: {match.percent_route_inside}% da rota")
+        else:
+            print(f"{match.resource.title}: passa a {match.distance_meters} m")
+# Quartel Central: 50.0% da rota
+# Depósito Militar Norte: passa a 387.6 m
+```
+
+| Campo do match | O que é |
+|---|---|
+| `intersected` | `True` quando a rota cruza o registro, `False` quando só passa perto. |
+| `distance_meters` | A distância mínima entre a rota e o registro. Zero quando ela cruza. |
+| `closest_point_wkt` | O ponto da rota mais próximo do registro, em WKT. |
+| `intersection_geometry_wkt` | O trecho da rota dentro do registro, em WKT. Vem vazio ou `None` quando ela não cruza. |
+| `intersection_length_meters` | A extensão desse trecho. |
+| `route_length_meters` | A extensão total da rota. |
+| `percent_route_inside` | Quanto da rota está dentro do registro, de 0 a 100. |
+| `bearing_at_closest_point` | A direção da rota no ponto mais próximo, em graus a partir do norte (90 é leste). |
+
+A análise avalia o trajeto informado. Ela não sugere desvio nem decide se a rota pode ser feita.
+
 ## O resultado bruto
 
 `AnalysisResult` traz um `OperationResult` por operação, na ordem enviada, e o `request_id` que a API deu à chamada (informe-o ao suporte).
