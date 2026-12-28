@@ -126,3 +126,15 @@ def test_client_can_write_its_own_interpreter() -> None:
             return len(result.value)
 
     assert OperationResult("OTHER", [1, 2], {}).interpret(Count()) == 2
+
+
+@pytest.mark.parametrize("number", [float("inf"), float("-inf"), float("nan")])
+def test_a_measurement_that_is_not_finite_is_not_a_measurement(number: float) -> None:
+    analysis = {**CONSERVATION_UNIT["analysis"], "areaHa": number}
+    with pytest.raises(InterpretationError):
+        interpret({"matches": [{**CONSERVATION_UNIT, "analysis": analysis}]})
+
+    [match] = interpret({"matches": [{**CONSERVATION_UNIT, "haTotal": number}]}).matches
+    unit = match.resource.as_conservation_unit()
+    assert unit is not None
+    assert unit.ha_total is None

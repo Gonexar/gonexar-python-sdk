@@ -25,11 +25,11 @@ As análises são um **apoio à decisão**: mostram o que foi encontrado e não 
 
 ## Instalação
 
-O pacote ainda não está no PyPI. Até lá, instale o wheel de uma [GitHub Release](https://github.com/Gonexar/gonexar-python-sdk/releases):
-
 ```bash
-pip install ./gonexar-X.Y.Z-py3-none-any.whl
+pip install gonexar
 ```
+
+Enquanto o SDK for beta, uma versão `0.x` nova pode mudar a API pública. Fixe a versão no seu projeto, por exemplo `gonexar==0.1.0`.
 
 ## Início rápido
 
