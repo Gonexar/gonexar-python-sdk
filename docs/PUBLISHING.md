@@ -38,7 +38,7 @@ O script `scripts/ci/sdk_publication_payload.py` monta o que é enviado:
 
 Ao criar, renomear ou remover uma análise em `Operations`, ou um parâmetro dela, atualize `publication/sdk-page.json` no mesmo PR. A CI falha se os dois não baterem.
 
-A autenticação usa o token OIDC do GitHub Actions, sem secret. Se o envio falhar, o pacote já está publicado: re-execute só o job `site`.
+A autenticação usa o token OIDC do GitHub Actions, sem secret. Se o envio falhar, o pacote já está publicado: re-execute só o job `site`. Um 403 quer dizer que a API em produção ainda não autoriza este repositório (`sdk-publication.ci.sources` no `geo-sentinel-api`): corrija lá antes de re-executar.
 
 ## Versões
 
