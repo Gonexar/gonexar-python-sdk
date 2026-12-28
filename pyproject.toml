@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "gonexar"
 # Gravada pelo workflow Release prepare a partir do nome da branch release/X.Y.Z. Não edite à mão.
-version = "0.1.1"
+version = "0.2.0"
 description = "SDK oficial do Gonexar para Python: integre a API de análise geoespacial à sua aplicação."
 # Página do PyPI: os links para o repositório precisam ser absolutos.
 readme = "docs/pypi.md"
