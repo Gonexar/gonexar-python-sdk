@@ -64,6 +64,8 @@ if car is not None:
 
 ### Ponto e rota
 
+Este exemplo continua o anterior: usa os mesmos imports e a mesma inicialização.
+
 ```python
 from gonexar import AreaClassifications, AreaSelection, Route
 
