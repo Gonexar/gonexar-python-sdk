@@ -578,9 +578,7 @@ from gonexar import ConservationUnitSelection, EmbargoSelection, IndigenousLandS
 
 selecoes = [ConservationUnitSelection(), EmbargoSelection(), IndigenousLandSelection()]
 result = Gonexar.analyze(
-    AnalysisRequest(
-        *(Operations.location_intersects(ponto, 500, selecao) for selecao in selecoes)
-    )
+    AnalysisRequest(*(Operations.location_intersects(ponto, 500, selecao) for selecao in selecoes))
 )
 
 for operacao in result.results:
